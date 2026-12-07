@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Auth;
+namespace Vortex\Api\Http;
 
 use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;

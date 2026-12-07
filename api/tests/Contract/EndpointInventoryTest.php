@@ -4,44 +4,28 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Contract;
 
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
+use Vortex\Api\ApiFactory;
 
 final class EndpointInventoryTest extends TestCase
 {
-    public function testEveryFirstPartyEndpointHasAContractEntry(): void
+    public function testRegisteredRoutesMatchEveryEndpointContractExactlyOnce(): void
     {
         $contracts = $this->loadContracts();
-        $apiRoot = dirname(__DIR__, 2);
         $actual = [];
-
-        $files = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($apiRoot, RecursiveDirectoryIterator::SKIP_DOTS)
-        );
-
-        foreach ($files as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'php') {
-                continue;
+        foreach (ApiFactory::router()->routeDefinitions() as $path => $methods) {
+            foreach ($methods as $method => $_handler) {
+                $actual[] = $path . ' ' . $method;
             }
-
-            $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($apiRoot) + 1));
-            if (
-                str_starts_with($relativePath, 'PHPMailer/')
-                || str_starts_with($relativePath, 'tests/')
-                || str_starts_with($relativePath, 'src/')
-                || str_starts_with($relativePath, 'vendor/')
-                || in_array($relativePath, ['Validations.php', 'bootstrap.php'], true)
-            ) {
-                continue;
-            }
-
-            $actual[] = $relativePath;
         }
 
-        $expected = array_keys($contracts);
+        $expected = [];
+        foreach ($contracts as $path => $contract) {
+            $expected[] = $path . ' ' . $contract['method'];
+        }
         sort($expected);
         sort($actual);
 
+        self::assertCount(count(array_unique($actual)), $actual, 'A path/method pair is registered more than once.');
         self::assertSame($expected, $actual);
     }
 

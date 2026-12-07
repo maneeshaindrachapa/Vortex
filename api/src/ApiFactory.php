@@ -5,7 +5,6 @@ namespace Vortex\Api;
 
 use PDO;
 use Vortex\Api\Domain\Validation;
-use Vortex\Api\Auth\RequestAuthenticator;
 use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Application\Port\BallotRepository as BallotRepositoryPort;
 use Vortex\Api\Application\Port\MailTransport;
@@ -25,6 +24,14 @@ use Vortex\Api\Application\Service\BallotService;
 use Vortex\Api\Application\Service\OrganizationService;
 use Vortex\Api\Application\Service\PasswordRecoveryService;
 use Vortex\Api\Application\Service\SecurityKeyMailService;
+use Vortex\Api\Http\Controller\AuthenticationController;
+use Vortex\Api\Http\Controller\BallotController;
+use Vortex\Api\Http\Controller\OrganizationController;
+use Vortex\Api\Http\Controller\PasswordRecoveryController;
+use Vortex\Api\Http\Controller\SessionController;
+use Vortex\Api\Http\Kernel;
+use Vortex\Api\Http\RequestAuthenticator;
+use Vortex\Api\Http\Router;
 
 final class ApiFactory
 {
@@ -54,6 +61,68 @@ final class ApiFactory
     public static function requestAuthenticator(): RequestAuthenticator
     {
         return new RequestAuthenticator(self::tokenService());
+    }
+
+    public static function router(): Router
+    {
+        $authentication = static fn (): AuthenticationController => new AuthenticationController(
+            self::authenticationService(),
+            self::requestAuthenticator()
+        );
+        $organizations = static fn (): OrganizationController => new OrganizationController(
+            self::organizationService(),
+            self::requestAuthenticator()
+        );
+        $ballots = static fn (): BallotController => new BallotController(
+            self::ballotService(),
+            self::securityKeyMailService(),
+            self::requestAuthenticator()
+        );
+        $passwordRecovery = static fn (): PasswordRecoveryController => new PasswordRecoveryController(
+            self::passwordRecoveryService(),
+            self::requestAuthenticator()
+        );
+        $session = static fn (): SessionController => new SessionController(
+            self::requestAuthenticator(),
+            self::tokenService()
+        );
+
+        return new Router([
+            'login.php' => ['POST' => static fn () => $authentication()->login()],
+            'signup.php' => ['POST' => static fn () => $authentication()->signup()],
+            'registerCompany.php' => ['POST' => static fn () => $authentication()->registerCompany()],
+            'getUserDetails.php' => ['POST' => static fn () => $authentication()->getUserDetails()],
+            'editProfile.php' => ['POST' => static fn () => $authentication()->editProfile()],
+            'organizationsLog.php' => ['GET' => static fn () => $organizations()->listAccepted()],
+            'getRequestNo.php' => ['POST' => static fn () => $organizations()->getPendingUserCount()],
+            'getUnacceptedUsers.php' => ['POST' => static fn () => $organizations()->getPendingUsers()],
+            'acceptUser.php' => ['POST' => static fn () => $organizations()->acceptUser()],
+            'getUnacceptedOrganizations.php' => ['GET' => static fn () => $organizations()->getPendingOrganizations()],
+            'acceptOrganization.php' => ['POST' => static fn () => $organizations()->acceptOrganization()],
+            'getVotingBallots.php' => ['POST' => static fn () => $ballots()->getManagerBallots()],
+            'EmployeeVotings/getEmployeeVotingBallots.php' => ['POST' => static fn () => $ballots()->getEmployeeBallots()],
+            'checkSec.php' => ['POST' => static fn () => $ballots()->checkSecurity()],
+            'sendMail.php' => ['POST' => static fn () => $ballots()->sendSecurityKeys()],
+            'removeBallot.php' => ['POST' => static fn () => $ballots()->removeBallot()],
+            'createBallot.php' => ['POST' => static fn () => $ballots()->createBallot()],
+            'AddUsersToVotingBallot/addUsers.php' => ['POST' => static fn () => $ballots()->addVoter()],
+            'AddUsersToVotingBallot/getUsers.php' => ['POST' => static fn () => $ballots()->getUsers()],
+            'AddUsersToVotingBallot/getVoters.php' => ['POST' => static fn () => $ballots()->getVoters()],
+            'AddUsersToVotingBallot/removeVoters.php' => ['POST' => static fn () => $ballots()->removeVoter()],
+            'EmployeeVotings/AddEmployeeVote.php' => ['POST' => static fn () => $ballots()->submitVote()],
+            'EmployeeVotings/getResults.php' => ['POST' => static fn () => $ballots()->getResults()],
+            'EmployeeVotings/getVotingOptions.php' => ['POST' => static fn () => $ballots()->getVotingOptions()],
+            'changePassword.php' => ['POST' => static fn () => $passwordRecovery()->changeAuthenticatedPassword()],
+            'forgetpassword/forgetpassword.php' => ['POST' => static fn () => $passwordRecovery()->requestReset()],
+            'forgetpassword/checkCode.php' => ['POST' => static fn () => $passwordRecovery()->verifyCode()],
+            'forgetpassword/changePassword.php' => ['POST' => static fn () => $passwordRecovery()->completeReset()],
+            'logout.php' => ['POST' => static fn () => $session()->logout()],
+        ]);
+    }
+
+    public static function kernel(): Kernel
+    {
+        return new Kernel(self::router());
     }
 
     public static function authenticationService(): AuthenticationService
