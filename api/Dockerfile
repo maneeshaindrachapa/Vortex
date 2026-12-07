@@ -9,9 +9,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-COPY . /app
-
-RUN composer install --no-dev --optimize-autoloader
-
 HEALTHCHECK --interval=5s --timeout=3s --start-period=5s --retries=3 \
     CMD php -r "exit((int)!function_exists('mysqli_connect'));"
+
