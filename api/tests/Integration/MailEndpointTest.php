@@ -9,11 +9,11 @@ use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Application\Service\SecurityKeyMailService;
-use Vortex\Api\Auth\TokenRepository;
-use Vortex\Api\Mail\MailTransport;
-use Vortex\Api\Repository\BallotRepository;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Application\Port\MailTransport;
+use Vortex\Api\Infrastructure\Persistence\TokenRepository;
+use Vortex\Api\Infrastructure\Persistence\BallotRepository;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class MailEndpointTest extends DatabaseTestCase

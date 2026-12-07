@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Repository;
+namespace Vortex\Api\Infrastructure\Persistence;
 
 use PDO;
 use Vortex\Api\Application\Port\BallotRepository as BallotRepositoryPort;

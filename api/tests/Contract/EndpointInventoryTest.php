@@ -30,7 +30,7 @@ final class EndpointInventoryTest extends TestCase
                 || str_starts_with($relativePath, 'tests/')
                 || str_starts_with($relativePath, 'src/')
                 || str_starts_with($relativePath, 'vendor/')
-                || in_array($relativePath, ['Crud.php', 'DbConfig.php', 'Validations.php', 'bootstrap.php'], true)
+                || in_array($relativePath, ['Validations.php', 'bootstrap.php'], true)
             ) {
                 continue;
             }

@@ -5,9 +5,9 @@ namespace Vortex\Api\Tests\Integration;
 
 use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Application\Auth\TokenService;
-use Vortex\Api\Auth\TokenRepository;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Infrastructure\Persistence\TokenRepository;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class TokenServiceTest extends DatabaseTestCase

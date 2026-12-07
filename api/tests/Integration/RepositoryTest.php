@@ -4,10 +4,10 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Integration;
 
 use PDO;
-use Vortex\Api\Database\ConnectionFactory;
-use Vortex\Api\Repository\BallotRepository;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Infrastructure\Database\ConnectionFactory;
+use Vortex\Api\Infrastructure\Persistence\BallotRepository;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class RepositoryTest extends DatabaseTestCase

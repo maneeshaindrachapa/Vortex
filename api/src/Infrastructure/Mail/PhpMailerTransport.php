@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Mail;
+namespace Vortex\Api\Infrastructure\Mail;
 
+use Vortex\Api\Application\Port\MailTransport;
 use PHPMailer\PHPMailer\PHPMailer;
 use RuntimeException;
 

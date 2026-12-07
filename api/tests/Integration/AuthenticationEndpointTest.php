@@ -5,10 +5,10 @@ namespace Vortex\Api\Tests\Integration;
 
 use Vortex\Api\Domain\Validation;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
-use Vortex\Api\Auth\TokenRepository;
+use Vortex\Api\Infrastructure\Persistence\TokenRepository;
 use Vortex\Api\Application\Auth\TokenService;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Application\Service\AuthenticationService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 

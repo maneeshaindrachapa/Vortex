@@ -6,16 +6,20 @@ namespace Vortex\Api;
 use PDO;
 use Vortex\Api\Domain\Validation;
 use Vortex\Api\Auth\RequestAuthenticator;
-use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Application\Auth\TokenService;
-use Vortex\Api\Database\ConnectionFactory;
+use Vortex\Api\Application\Port\BallotRepository as BallotRepositoryPort;
+use Vortex\Api\Application\Port\MailTransport;
+use Vortex\Api\Application\Port\OrganizationRepository as OrganizationRepositoryPort;
+use Vortex\Api\Application\Port\PasswordRecoveryRepository as PasswordRecoveryRepositoryPort;
+use Vortex\Api\Application\Port\UserRepository as UserRepositoryPort;
+use Vortex\Api\Infrastructure\Database\ConnectionFactory;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
-use Vortex\Api\Mail\MailTransport;
-use Vortex\Api\Mail\PhpMailerTransport;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\BallotRepository;
-use Vortex\Api\Repository\PasswordRecoveryRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Infrastructure\Mail\PhpMailerTransport;
+use Vortex\Api\Infrastructure\Persistence\BallotRepository;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\PasswordRecoveryRepository;
+use Vortex\Api\Infrastructure\Persistence\TokenRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Application\Service\AuthenticationService;
 use Vortex\Api\Application\Service\BallotService;
 use Vortex\Api\Application\Service\OrganizationService;
@@ -26,10 +30,10 @@ final class ApiFactory
 {
     private static ?PDO $database = null;
     private static ?TokenService $tokenService = null;
-    private static ?UserRepository $userRepository = null;
-    private static ?OrganizationRepository $organizationRepository = null;
-    private static ?BallotRepository $ballotRepository = null;
-    private static ?PasswordRecoveryRepository $passwordRecoveryRepository = null;
+    private static ?UserRepositoryPort $userRepository = null;
+    private static ?OrganizationRepositoryPort $organizationRepository = null;
+    private static ?BallotRepositoryPort $ballotRepository = null;
+    private static ?PasswordRecoveryRepositoryPort $passwordRecoveryRepository = null;
     private static ?MailTransport $mailTransport = null;
 
     public static function database(): PDO
@@ -120,22 +124,22 @@ final class ApiFactory
         return self::$mailTransport;
     }
 
-    public static function userRepository(): UserRepository
+    public static function userRepository(): UserRepositoryPort
     {
         return self::$userRepository ??= new UserRepository(self::database());
     }
 
-    public static function organizationRepository(): OrganizationRepository
+    public static function organizationRepository(): OrganizationRepositoryPort
     {
         return self::$organizationRepository ??= new OrganizationRepository(self::database());
     }
 
-    public static function ballotRepository(): BallotRepository
+    public static function ballotRepository(): BallotRepositoryPort
     {
         return self::$ballotRepository ??= new BallotRepository(self::database());
     }
 
-    public static function passwordRecoveryRepository(): PasswordRecoveryRepository
+    public static function passwordRecoveryRepository(): PasswordRecoveryRepositoryPort
     {
         return self::$passwordRecoveryRepository ??= new PasswordRecoveryRepository(self::database());
     }

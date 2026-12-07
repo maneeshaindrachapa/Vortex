@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Database;
+namespace Vortex\Api\Infrastructure\Database;
 
 use InvalidArgumentException;
 use PDO;
