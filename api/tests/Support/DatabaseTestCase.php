@@ -49,7 +49,7 @@ abstract class DatabaseTestCase extends TestCase
             ]
         );
 
-        $schema = file_get_contents(__DIR__ . '/../fixtures/schema.sql');
+        $schema = file_get_contents(__DIR__ . '/../../db/schema.sql');
         if ($schema === false) {
             throw new RuntimeException('Unable to read the test database schema.');
         }
