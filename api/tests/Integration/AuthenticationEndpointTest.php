@@ -103,6 +103,44 @@ final class AuthenticationEndpointTest extends DatabaseTestCase
         self::assertNull($this->users->findByUsername('another-user'));
     }
 
+    public function testRegistrationPreservesWhitespaceInPasswords(): void
+    {
+        $request = [
+            'username' => 'whitespace-user',
+            'firstname' => 'Mila',
+            'lastname' => 'User',
+            'password' => '  long-password  ',
+            'email' => 'whitespace-user@example.test',
+            'organizationID' => $this->organizationId,
+        ];
+
+        self::assertSame('4', $this->authentication->registerUser($request));
+        $storedHash = $this->users->findByUsername('whitespace-user')['password'];
+
+        self::assertTrue(password_verify('  long-password  ', $storedHash));
+        self::assertFalse(password_verify('long-password', $storedHash));
+    }
+
+    public function testCompanyRegistrationPreservesWhitespaceInPasswords(): void
+    {
+        $request = [
+            'username' => 'whitespace-manager',
+            'firstname' => 'Mila',
+            'lastname' => 'Manager',
+            'password' => '  long-password  ',
+            'email' => 'whitespace-manager@example.test',
+            'organizationRegNo' => 'ORG-WHITESPACE',
+            'organizationName' => 'Whitespace Organization',
+            'organizationAddress' => '2 New Street',
+        ];
+
+        self::assertSame('7', $this->authentication->registerCompany($request));
+        $storedHash = $this->users->findByUsername('whitespace-manager')['password'];
+
+        self::assertTrue(password_verify('  long-password  ', $storedHash));
+        self::assertFalse(password_verify('long-password', $storedHash));
+    }
+
     public function testCompanyRegistrationUsesConnectionLocalOrganizationId(): void
     {
         $this->organizations->create([
@@ -128,6 +166,33 @@ final class AuthenticationEndpointTest extends DatabaseTestCase
 
         self::assertSame((int) $organization['organizationID'], (int) $manager['organizationID']);
         self::assertTrue(password_verify('long-password', $manager['password']));
+    }
+
+    public function testInvalidCompanyRegistrationReturnsValidationStatusWithoutCreatingRecords(): void
+    {
+        $request = [
+            'username' => 'invalid-manager',
+            'firstname' => 'Mila',
+            'lastname' => 'Manager',
+            'password' => 'long-password',
+            'email' => 'invalid-manager@example.test',
+            'organizationRegNo' => 'ORG-INVALID',
+            'organizationName' => '',
+            'organizationAddress' => '2 New Street',
+        ];
+        $organizationCount = (int) $this->database->query('SELECT COUNT(*) FROM organization')->fetchColumn();
+        $userCount = (int) $this->database->query('SELECT COUNT(*) FROM user')->fetchColumn();
+
+        self::assertSame('8', $this->authentication->registerCompany($request));
+
+        $request['organizationName'] = 'New Organization';
+        $request['password'] = 'short';
+        self::assertSame('8', $this->authentication->registerCompany($request));
+
+        self::assertSame($organizationCount, (int) $this->database->query('SELECT COUNT(*) FROM organization')->fetchColumn());
+        self::assertSame($userCount, (int) $this->database->query('SELECT COUNT(*) FROM user')->fetchColumn());
+        self::assertNull($this->users->findByUsername('invalid-manager'));
+        self::assertNull($this->organizations->findByRegistrationNumber('ORG-INVALID'));
     }
 
     public function testProfileUpdateRejectsEmailOwnedByAnotherUserWithoutMutation(): void

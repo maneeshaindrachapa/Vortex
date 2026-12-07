@@ -60,7 +60,7 @@ final class AuthenticationService
         $username = $this->inputString($request, 'username');
         $firstname = $this->inputString($request, 'firstname');
         $lastname = $this->inputString($request, 'lastname');
-        $password = $this->inputString($request, 'password');
+        $password = $this->inputPassword($request);
         $email = $this->inputString($request, 'email');
         $organizationId = filter_var($request['organizationID'] ?? null, FILTER_VALIDATE_INT);
 
@@ -107,7 +107,7 @@ final class AuthenticationService
         $username = $this->inputString($request, 'username');
         $firstname = $this->inputString($request, 'firstname');
         $lastname = $this->inputString($request, 'lastname');
-        $password = $this->inputString($request, 'password');
+        $password = $this->inputPassword($request);
         $email = $this->inputString($request, 'email');
         $registrationNumber = $this->inputString($request, 'organizationRegNo');
         $organizationName = $this->inputString($request, 'organizationName');
@@ -123,7 +123,7 @@ final class AuthenticationService
             return '3';
         }
         if ($username === '' || $password === '' || !$this->validation->password_length($password)) {
-            return '7';
+            return '8';
         }
         if ($this->users->findByUsername($username) !== null) {
             return '4';
@@ -132,7 +132,7 @@ final class AuthenticationService
             return '5';
         }
         if ($registrationNumber === '' || $organizationName === '' || $organizationAddress === '') {
-            return '7';
+            return '8';
         }
         if ($this->organizations->findByRegistrationNumber($registrationNumber) !== null) {
             return '6';
@@ -216,5 +216,12 @@ final class AuthenticationService
         $value = $request[$field] ?? null;
 
         return is_string($value) ? trim($value) : '';
+    }
+
+    private function inputPassword(array $request): string
+    {
+        $value = $request['password'] ?? null;
+
+        return is_string($value) ? $value : '';
     }
 }
