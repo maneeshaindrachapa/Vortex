@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Unit\Http;
 
 use PHPUnit\Framework\TestCase;
-use Vortex\Api\ApiFactory;
+use Vortex\Api\Bootstrap\ApiFactory;
 use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Http\ClientInputException;
 use Vortex\Api\Http\Kernel;

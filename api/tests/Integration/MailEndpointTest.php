@@ -29,6 +29,7 @@ final class MailEndpointTest extends DatabaseTestCase
     private string $logFile = '';
     private int $port;
     private array $previousSmtpSettings = [];
+    private string|false $previousApiBasePath = false;
 
     protected function setUp(): void
     {
@@ -102,6 +103,11 @@ final class MailEndpointTest extends DatabaseTestCase
             } else {
                 putenv($key . '=' . $value);
             }
+        }
+        if ($this->previousApiBasePath === false) {
+            putenv('API_BASE_PATH');
+        } else {
+            putenv('API_BASE_PATH=' . $this->previousApiBasePath);
         }
 
         parent::tearDown();
@@ -230,6 +236,8 @@ final class MailEndpointTest extends DatabaseTestCase
 
     private function startServerWithoutSmtpHost(): void
     {
+        $this->previousApiBasePath = getenv('API_BASE_PATH');
+        putenv('API_BASE_PATH=');
         foreach ([
             'SMTP_HOST',
             'SMTP_PORT',
@@ -253,10 +261,16 @@ final class MailEndpointTest extends DatabaseTestCase
             throw new RuntimeException('Unable to determine the mail endpoint test port.');
         }
         $this->port = (int) substr($address, strrpos($address, ':') + 1);
-        $this->logFile = tempnam(sys_get_temp_dir(), 'vortex-api-mail-server-');
-        $apiRoot = dirname(__DIR__, 2);
+        $this->logFile = sprintf(
+            '%s/.mail-endpoint-server-%d-%s.log',
+            __DIR__,
+            getmypid(),
+            bin2hex(random_bytes(6))
+        );
+        $publicRoot = dirname(__DIR__, 2) . '/public';
+        $routerScript = $publicRoot . '/index.php';
         $this->server = proc_open(
-            [PHP_BINARY, '-S', sprintf('127.0.0.1:%d', $this->port), '-t', $apiRoot],
+            [PHP_BINARY, '-S', sprintf('127.0.0.1:%d', $this->port), '-t', $publicRoot, $routerScript],
             [
                 0 => ['file', '/dev/null', 'r'],
                 1 => ['file', $this->logFile, 'a'],

@@ -7,7 +7,7 @@ use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Infrastructure\Persistence\TokenRepository;
 use Vortex\Api\Application\Auth\TokenService;
-use Vortex\Api\ApiFactory;
+use Vortex\Api\Bootstrap\ApiFactory;
 use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
 use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Application\Service\OrganizationService;

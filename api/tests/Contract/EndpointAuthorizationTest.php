@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Contract;
 
 use RuntimeException;
+use Vortex\Api\Infrastructure\Persistence\OrganizationRepository;
+use Vortex\Api\Infrastructure\Persistence\UserRepository;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class EndpointAuthorizationTest extends DatabaseTestCase
@@ -11,6 +13,7 @@ final class EndpointAuthorizationTest extends DatabaseTestCase
     private mixed $server = null;
     private int $port;
     private string $logFile = '';
+    private string|false $originalApiBasePath = false;
 
     protected function setUp(): void
     {
@@ -29,10 +32,18 @@ final class EndpointAuthorizationTest extends DatabaseTestCase
         }
 
         $this->port = (int) substr($address, strrpos($address, ':') + 1);
-        $this->logFile = tempnam(sys_get_temp_dir(), 'vortex-api-auth-server-');
-        $apiRoot = dirname(__DIR__, 2);
+        $this->logFile = sprintf(
+            '%s/.endpoint-authorization-server-%d-%s.log',
+            __DIR__,
+            getmypid(),
+            bin2hex(random_bytes(6))
+        );
+        $this->originalApiBasePath = getenv('API_BASE_PATH');
+        putenv('API_BASE_PATH=/vortex/api');
+        $publicRoot = dirname(__DIR__, 2) . '/public';
+        $routerScript = $publicRoot . '/index.php';
         $this->server = proc_open(
-            [PHP_BINARY, '-S', sprintf('127.0.0.1:%d', $this->port), '-t', $apiRoot],
+            [PHP_BINARY, '-S', sprintf('127.0.0.1:%d', $this->port), '-t', $publicRoot, $routerScript],
             [
                 0 => ['file', '/dev/null', 'r'],
                 1 => ['file', $this->logFile, 'a'],
@@ -59,6 +70,11 @@ final class EndpointAuthorizationTest extends DatabaseTestCase
         }
         if ($this->logFile !== '' && is_file($this->logFile)) {
             unlink($this->logFile);
+        }
+        if ($this->originalApiBasePath === false) {
+            putenv('API_BASE_PATH');
+        } else {
+            putenv('API_BASE_PATH=' . $this->originalApiBasePath);
         }
         putenv('CORS_ALLOWED_ORIGINS');
 
@@ -110,13 +126,75 @@ final class EndpointAuthorizationTest extends DatabaseTestCase
 
     public function testPublicLoginAndApprovedOrganizationListRemainUnauthenticated(): void
     {
+        $organizationId = (new OrganizationRepository($this->database))->create([
+            'organizationRegNo' => 'ORG-PENDING-LOGIN',
+            'organizationName' => 'Pending Login Organization',
+            'organizationAddress' => '1 Main Street',
+            'organizationAccepted' => 0,
+        ]);
+        (new UserRepository($this->database))->create([
+            'username' => 'pending-user',
+            'firstname' => 'Mila',
+            'lastname' => 'User',
+            'password' => password_hash('correct-password', PASSWORD_DEFAULT),
+            'email' => 'pending-user@example.test',
+            'type' => 1,
+            'organizationID' => $organizationId,
+            'accepted' => 0,
+        ]);
+
         $login = $this->request('login.php', 'POST', '{"username":"missing-user","password":"wrong-password"}');
+        $pendingLogin = $this->request(
+            'login.php',
+            'POST',
+            '{"username":"pending-user","password":"correct-password"}'
+        );
         $organizations = $this->request('organizationsLog.php', 'GET');
 
         self::assertSame(200, $login['status']);
         self::assertSame('-2', $login['body']);
+        self::assertSame('text/plain; charset=utf-8', $login['headers']['content-type'] ?? null);
+        self::assertSame(200, $pendingLogin['status']);
+        self::assertSame('"-1"', $pendingLogin['body']);
+        self::assertSame('application/json; charset=utf-8', $pendingLogin['headers']['content-type'] ?? null);
         self::assertSame(200, $organizations['status']);
         self::assertSame([], json_decode($organizations['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testInvalidRegistrationsRemainPlainTextStatusResponses(): void
+    {
+        $invalidUser = $this->request(
+            'signup.php',
+            'POST',
+            json_encode([
+                'username' => 'new-user',
+                'firstname' => 'Mila',
+                'lastname' => 'User',
+                'password' => 'long-password',
+                'email' => 'invalid-email',
+                'organizationID' => 1,
+            ], JSON_THROW_ON_ERROR)
+        );
+        $invalidCompany = $this->request(
+            'registerCompany.php',
+            'POST',
+            json_encode([
+                'username' => 'new-company',
+                'firstname' => 'Mila',
+                'lastname' => 'Manager',
+                'password' => 'long-password',
+                'email' => 'invalid-email',
+                'organizationRegNo' => 'ORG-INVALID',
+                'organizationName' => 'Invalid Company',
+                'organizationAddress' => '1 Main Street',
+            ], JSON_THROW_ON_ERROR)
+        );
+
+        foreach ([$invalidUser, $invalidCompany] as $response) {
+            self::assertSame(200, $response['status']);
+            self::assertSame('3', $response['body']);
+            self::assertSame('text/plain; charset=utf-8', $response['headers']['content-type'] ?? null);
+        }
     }
 
     public function testOptionsPreflightIsUnauthenticatedAndRestrictsOrigins(): void

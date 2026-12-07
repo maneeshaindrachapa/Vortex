@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Contract;
 
 use PHPUnit\Framework\TestCase;
-use Vortex\Api\ApiFactory;
+use Vortex\Api\Bootstrap\ApiFactory;
 
 final class EndpointInventoryTest extends TestCase
 {

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api;
+namespace Vortex\Api\Bootstrap;
 
 use PDO;
 use Vortex\Api\Domain\Validation;

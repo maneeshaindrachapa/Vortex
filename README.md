@@ -17,6 +17,15 @@ Copy [`api/.env.example`](./api/.env.example) as a reference and provide its
 values through your local process manager or deployment environment. The API
 does not automatically load `.env` files.
 
+Serve `api/public/` as the web document root; keep `api/src/`, `api/vendor/`,
+`api/tests/`, and environment files outside it. Configure the web server to
+rewrite non-file requests to `api/public/index.php` while preserving the
+original URL and query string. The API defaults to a root mount; set
+`API_BASE_PATH=/vortex/api` for the production `/vortex/api/` mount. Only that
+exact path prefix is removed before route matching. The
+[`api/public/.htaccess`](./api/public/.htaccess) file is an Apache example;
+other supported web servers need an equivalent fallback rewrite.
+
 Configure database access with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and
 `DB_PASSWORD`. Mail delivery uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
 `SMTP_PASSWORD`, `SMTP_ENCRYPTION` (`tls` or `ssl`), `SMTP_FROM_ADDRESS`, and
