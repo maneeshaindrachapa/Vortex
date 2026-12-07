@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Tests\Integration;
 
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Domain\Auth\AuthorizationException;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\OrganizationRepository;
@@ -26,7 +27,12 @@ final class OrganizationEndpointTest extends DatabaseTestCase
         $this->users = new UserRepository($this->database);
         $this->organizations = new OrganizationRepository($this->database);
         $this->tokens = new TokenService(new TokenRepository($this->database));
-        $this->service = new OrganizationService($this->database, $this->users, $this->organizations, $this->tokens);
+        $this->service = new OrganizationService(
+            new PdoTransactionManager($this->database),
+            $this->users,
+            $this->organizations,
+            $this->tokens
+        );
         $this->organizationId = $this->organizations->create([
             'organizationRegNo' => 'ORG-MANAGER',
             'organizationName' => 'Manager Organization',

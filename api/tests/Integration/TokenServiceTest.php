@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Tests\Integration;
 
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\OrganizationRepository;

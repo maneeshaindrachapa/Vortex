@@ -3,15 +3,14 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Tests\Integration;
 
-use Validation;
+use Vortex\Api\Domain\Validation;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\UserRepository;
 use Vortex\Api\Service\AuthenticationService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
-
-require_once dirname(__DIR__, 2) . '/Validations.php';
 
 final class AuthenticationEndpointTest extends DatabaseTestCase
 {
@@ -35,7 +34,7 @@ final class AuthenticationEndpointTest extends DatabaseTestCase
         ]);
         $this->tokens = new TokenService(new TokenRepository($this->database));
         $this->authentication = new AuthenticationService(
-            $this->database,
+            new PdoTransactionManager($this->database),
             $this->users,
             $this->organizations,
             $this->tokens,

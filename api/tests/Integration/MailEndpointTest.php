@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Integration;
 
 use RuntimeException;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Mail\MailTransport;
@@ -76,7 +77,7 @@ final class MailEndpointTest extends DatabaseTestCase
             }
         };
         $this->service = new SecurityKeyMailService(
-            $this->database,
+            new PdoTransactionManager($this->database),
             $this->users,
             $this->ballots,
             $this->mail
@@ -175,7 +176,7 @@ final class MailEndpointTest extends DatabaseTestCase
             }
         };
         $service = new SecurityKeyMailService(
-            $this->database,
+            new PdoTransactionManager($this->database),
             $this->users,
             $this->ballots,
             $failingMail

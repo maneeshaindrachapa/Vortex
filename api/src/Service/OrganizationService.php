@@ -3,18 +3,17 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Service;
 
-use PDO;
-use Throwable;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Application\Port\OrganizationRepository;
+use Vortex\Api\Application\Port\TransactionManager;
+use Vortex\Api\Application\Port\UserRepository;
 use Vortex\Api\Auth\TokenService;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
 
 final class OrganizationService
 {
     public function __construct(
-        private readonly PDO $database,
+        private readonly TransactionManager $transactions,
         private readonly UserRepository $users,
         private readonly OrganizationRepository $organizations,
         private readonly TokenService $tokens
@@ -70,21 +69,13 @@ final class OrganizationService
         }
 
         $usernames = $this->users->listUsernamesByOrganization($organizationId);
-        $this->database->beginTransaction();
-        try {
+        $this->transactions->run(function () use ($organizationId, $usernames): void {
             $this->organizations->markAccepted($organizationId);
             $this->users->acceptPendingByOrganization($organizationId);
             foreach ($usernames as $username) {
                 $this->tokens->revokeForUser($username);
             }
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
-
-            throw $exception;
-        }
+        });
 
         return true;
     }

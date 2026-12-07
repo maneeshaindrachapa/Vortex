@@ -3,17 +3,16 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Service;
 
-use PDO;
-use Throwable;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Mail\MailTransport;
-use Vortex\Api\Repository\PasswordRecoveryRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Application\Port\MailTransport;
+use Vortex\Api\Application\Port\PasswordRecoveryRepository;
+use Vortex\Api\Application\Port\TransactionManager;
+use Vortex\Api\Application\Port\UserRepository;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 
 final class PasswordRecoveryService
 {
     public function __construct(
-        private readonly PDO $database,
+        private readonly TransactionManager $transactions,
         private readonly UserRepository $users,
         private readonly PasswordRecoveryRepository $recoveries,
         private readonly MailTransport $mail
@@ -28,22 +27,14 @@ final class PasswordRecoveryService
         }
 
         $code = (string) random_int(100000, 999999);
-        $this->database->beginTransaction();
-        try {
+        $this->transactions->run(function () use ($email, $code): void {
             $this->recoveries->storeCode($email, hash('sha256', $code));
             $this->mail->send(
                 $email,
                 'Vortex password reset',
                 "Your password reset code is {$code}. It expires in 15 minutes."
             );
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
-
-            throw $exception;
-        }
+        });
 
         return true;
     }
@@ -67,23 +58,18 @@ final class PasswordRecoveryService
             return false;
         }
 
-        $this->database->beginTransaction();
-        try {
+        return $this->transactions->run(function () use ($email, $code, $newPassword): bool {
             $recovery = $this->recoveries->findByEmailForUpdate($email);
             if (
                 $recovery === null
                 || (bool) $recovery['expired']
                 || !$this->matchesCode((string) $recovery['randomCode'], $code)
             ) {
-                $this->database->rollBack();
-
                 return false;
             }
 
             $user = $this->users->findByEmail($email);
             if ($user === null) {
-                $this->database->rollBack();
-
                 return false;
             }
 
@@ -92,16 +78,9 @@ final class PasswordRecoveryService
                 password_hash($newPassword, PASSWORD_DEFAULT)
             );
             $this->recoveries->delete($email);
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
 
-            throw $exception;
-        }
-
-        return true;
+            return true;
+        });
     }
 
     public function changeAuthenticatedPassword(

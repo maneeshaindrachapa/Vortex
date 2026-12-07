@@ -6,17 +6,16 @@ namespace Vortex\Api\Service;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
-use PDO;
-use Throwable;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Auth\AuthorizationException;
-use Vortex\Api\Repository\BallotRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Application\Port\BallotRepository;
+use Vortex\Api\Application\Port\TransactionManager;
+use Vortex\Api\Application\Port\UserRepository;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
 
 final class BallotService
 {
     public function __construct(
-        private readonly PDO $database,
+        private readonly TransactionManager $transactions,
         private readonly BallotRepository $ballots,
         private readonly UserRepository $users
     ) {
@@ -73,8 +72,16 @@ final class BallotService
         }
 
         $end = $start->add(new DateInterval('PT' . $hours . 'H'));
-        $this->database->beginTransaction();
-        try {
+        $this->transactions->run(function () use (
+            $organizationId,
+            $name,
+            $description,
+            $start,
+            $end,
+            $image,
+            $numberOfOptions,
+            $optionNames
+        ): void {
             $ballotId = $this->ballots->create([
                 'organizationID' => $organizationId,
                 'votingBallotName' => $name,
@@ -90,14 +97,7 @@ final class BallotService
             foreach ($optionNames as $optionName) {
                 $this->ballots->createOption($ballotId, $optionName);
             }
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
-
-            throw $exception;
-        }
+        });
 
         return true;
     }
@@ -124,19 +124,11 @@ final class BallotService
         $this->requireManager($actor);
         $this->requireOwnedBallot($actor, $ballotId);
 
-        $this->database->beginTransaction();
-        try {
+        $removed = $this->transactions->run(function () use ($ballotId): bool {
             $this->ballots->deleteVotersForBallot($ballotId);
             $this->ballots->deleteOptionsForBallot($ballotId);
-            $removed = $this->ballots->delete($ballotId);
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
-
-            throw $exception;
-        }
+            return $this->ballots->delete($ballotId);
+        });
 
         return $removed;
     }

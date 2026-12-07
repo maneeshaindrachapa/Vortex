@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Validation;
-
-require_once dirname(__DIR__, 2) . '/Validations.php';
+use Vortex\Api\Domain\Validation;
 
 final class ValidationTest extends TestCase
 {

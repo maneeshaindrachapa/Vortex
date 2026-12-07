@@ -5,10 +5,13 @@ namespace Vortex\Api\Auth;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Vortex\Api\Application\Port\TokenRepository as TokenRepositoryPort;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
 
 final class TokenService
 {
-    public function __construct(private readonly TokenRepository $tokens)
+    public function __construct(private readonly TokenRepositoryPort $tokens)
     {
     }
 

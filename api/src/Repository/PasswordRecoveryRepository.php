@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace Vortex\Api\Repository;
 
 use PDO;
+use Vortex\Api\Application\Port\PasswordRecoveryRepository as PasswordRecoveryRepositoryPort;
 
-final class PasswordRecoveryRepository
+final class PasswordRecoveryRepository implements PasswordRecoveryRepositoryPort
 {
     public function __construct(private readonly PDO $database)
     {

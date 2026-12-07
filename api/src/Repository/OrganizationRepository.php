@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace Vortex\Api\Repository;
 
 use PDO;
+use Vortex\Api\Application\Port\OrganizationRepository as OrganizationRepositoryPort;
 
-final class OrganizationRepository
+final class OrganizationRepository implements OrganizationRepositoryPort
 {
     public function __construct(private readonly PDO $database)
     {

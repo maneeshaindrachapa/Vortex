@@ -4,11 +4,12 @@ declare(strict_types=1);
 namespace Vortex\Api;
 
 use PDO;
-use Validation;
+use Vortex\Api\Domain\Validation;
 use Vortex\Api\Auth\RequestAuthenticator;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Database\ConnectionFactory;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Mail\MailTransport;
 use Vortex\Api\Mail\PhpMailerTransport;
 use Vortex\Api\Repository\OrganizationRepository;
@@ -20,8 +21,6 @@ use Vortex\Api\Service\BallotService;
 use Vortex\Api\Service\OrganizationService;
 use Vortex\Api\Service\PasswordRecoveryService;
 use Vortex\Api\Service\SecurityKeyMailService;
-
-require_once __DIR__ . '/../Validations.php';
 
 final class ApiFactory
 {
@@ -38,6 +37,11 @@ final class ApiFactory
         return self::$database ??= ConnectionFactory::createFromEnvironment();
     }
 
+    private static function transactionManager(): PdoTransactionManager
+    {
+        return new PdoTransactionManager(self::database());
+    }
+
     public static function tokenService(): TokenService
     {
         return self::$tokenService ??= new TokenService(new TokenRepository(self::database()));
@@ -51,7 +55,7 @@ final class ApiFactory
     public static function authenticationService(): AuthenticationService
     {
         return new AuthenticationService(
-            self::database(),
+            self::transactionManager(),
             self::userRepository(),
             self::organizationRepository(),
             self::tokenService(),
@@ -62,7 +66,7 @@ final class ApiFactory
     public static function organizationService(): OrganizationService
     {
         return new OrganizationService(
-            self::database(),
+            self::transactionManager(),
             self::userRepository(),
             self::organizationRepository(),
             self::tokenService()
@@ -71,13 +75,13 @@ final class ApiFactory
 
     public static function ballotService(): BallotService
     {
-        return new BallotService(self::database(), self::ballotRepository(), self::userRepository());
+        return new BallotService(self::transactionManager(), self::ballotRepository(), self::userRepository());
     }
 
     public static function passwordRecoveryService(): PasswordRecoveryService
     {
         return new PasswordRecoveryService(
-            self::database(),
+            self::transactionManager(),
             self::userRepository(),
             self::passwordRecoveryRepository(),
             self::mailTransport()
@@ -87,7 +91,7 @@ final class ApiFactory
     public static function securityKeyMailService(): SecurityKeyMailService
     {
         return new SecurityKeyMailService(
-            self::database(),
+            self::transactionManager(),
             self::userRepository(),
             self::ballotRepository(),
             self::mailTransport()

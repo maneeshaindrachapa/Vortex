@@ -4,7 +4,8 @@ declare(strict_types=1);
 namespace Vortex\Api\Tests\Unit;
 
 use RuntimeException;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Mail\MailTransport;
 use Vortex\Api\Repository\PasswordRecoveryRepository;
 use Vortex\Api\Repository\UserRepository;
@@ -33,7 +34,7 @@ final class PasswordRecoveryTest extends DatabaseTestCase
             }
         };
         $this->service = new PasswordRecoveryService(
-            $this->database,
+            new PdoTransactionManager($this->database),
             $this->users,
             $this->recoveries,
             $this->mail
@@ -132,7 +133,12 @@ final class PasswordRecoveryTest extends DatabaseTestCase
                 throw new RuntimeException('Mail delivery failed.');
             }
         };
-        $service = new PasswordRecoveryService($this->database, $this->users, $this->recoveries, $failingMail);
+        $service = new PasswordRecoveryService(
+            new PdoTransactionManager($this->database),
+            $this->users,
+            $this->recoveries,
+            $failingMail
+        );
 
         try {
             $service->requestReset('recovery@example.test');

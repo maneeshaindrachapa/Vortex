@@ -6,8 +6,9 @@ namespace Vortex\Api\Auth;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 
-final class TokenRepository
+final class TokenRepository implements \Vortex\Api\Application\Port\TokenRepository
 {
     public function __construct(private readonly PDO $database)
     {

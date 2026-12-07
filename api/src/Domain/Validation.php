@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-class Validation
+namespace Vortex\Api\Domain;
+
+final class Validation
 {
     public function check_empty(array $data, array $fields): ?string
     {

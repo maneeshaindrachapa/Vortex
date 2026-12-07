@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace Vortex\Api\Repository;
 
 use PDO;
+use Vortex\Api\Application\Port\UserRepository as UserRepositoryPort;
 
-final class UserRepository
+final class UserRepository implements UserRepositoryPort
 {
     public function __construct(private readonly PDO $database)
     {

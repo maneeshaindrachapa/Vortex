@@ -3,18 +3,17 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Service;
 
-use PDO;
-use Throwable;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Auth\AuthorizationException;
-use Vortex\Api\Mail\MailTransport;
-use Vortex\Api\Repository\BallotRepository;
-use Vortex\Api\Repository\UserRepository;
+use Vortex\Api\Application\Port\BallotRepository;
+use Vortex\Api\Application\Port\MailTransport;
+use Vortex\Api\Application\Port\TransactionManager;
+use Vortex\Api\Application\Port\UserRepository;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
 
 final class SecurityKeyMailService
 {
     public function __construct(
-        private readonly PDO $database,
+        private readonly TransactionManager $transactions,
         private readonly UserRepository $users,
         private readonly BallotRepository $ballots,
         private readonly MailTransport $mail
@@ -38,11 +37,8 @@ final class SecurityKeyMailService
             throw AuthorizationException::forbidden();
         }
         $privateKey = (string) random_int(100000, 999999);
-        $this->database->beginTransaction();
-        try {
+        return $this->transactions->run(function () use ($actor, $ballotId, $user, $ballot, $privateKey): bool {
             if (!$this->ballots->updatePrivateKeyHash($actor->username, $ballotId, md5($privateKey))) {
-                $this->database->rollBack();
-
                 return false;
             }
             $this->mail->send(
@@ -55,15 +51,8 @@ final class SecurityKeyMailService
                     $privateKey
                 )
             );
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
 
-            throw $exception;
-        }
-
-        return true;
+            return true;
+        });
     }
 }

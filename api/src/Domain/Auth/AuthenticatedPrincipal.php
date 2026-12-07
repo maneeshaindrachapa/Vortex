@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Auth;
+namespace Vortex\Api\Domain\Auth;
 
 final readonly class AuthenticatedPrincipal
 {

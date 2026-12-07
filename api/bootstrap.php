@@ -21,7 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 set_exception_handler(static function (Throwable $exception): void {
-    if ($exception instanceof \Vortex\Api\Auth\AuthorizationException) {
+    if ($exception instanceof \Vortex\Api\Domain\Auth\AuthorizationException) {
         $status = $exception->statusCode;
         \Vortex\Api\Http\JsonResponse::send(
             ['error' => $status === 401 ? 'Authentication required' : 'Forbidden'],

@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Tests\Integration;
 
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Domain\Auth\AuthorizationException;
+use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\BallotRepository;
@@ -30,7 +31,7 @@ final class BallotEndpointTest extends DatabaseTestCase
         $this->organizations = new OrganizationRepository($this->database);
         $this->ballots = new BallotRepository($this->database);
         $this->tokens = new TokenService(new TokenRepository($this->database));
-        $this->service = new BallotService($this->database, $this->ballots, $this->users);
+        $this->service = new BallotService(new PdoTransactionManager($this->database), $this->ballots, $this->users);
         $this->organizationId = $this->createOrganization('ORG-BALLOT-1', 'Ballot Organization');
         $this->otherOrganizationId = $this->createOrganization('ORG-BALLOT-2', 'Other Ballot Organization');
         $this->users->create($this->user('manager-1', 2, $this->organizationId));
@@ -95,7 +96,7 @@ final class BallotEndpointTest extends DatabaseTestCase
         self::assertSame(['Local Election'], array_column($listed, 'votingBallotName'));
     }
 
-    private function principal(string $username): \Vortex\Api\Auth\AuthenticatedPrincipal
+    private function principal(string $username): \Vortex\Api\Domain\Auth\AuthenticatedPrincipal
     {
         return $this->tokens->authenticate($this->tokens->issue($username));
     }

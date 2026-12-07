@@ -3,19 +3,18 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Service;
 
-use PDO;
-use Throwable;
-use Validation;
-use Vortex\Api\Auth\AuthenticatedPrincipal;
-use Vortex\Api\Auth\AuthorizationException;
+use Vortex\Api\Application\Port\OrganizationRepository;
+use Vortex\Api\Application\Port\TransactionManager;
+use Vortex\Api\Application\Port\UserRepository;
+use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
+use Vortex\Api\Domain\Auth\AuthorizationException;
+use Vortex\Api\Domain\Validation;
 use Vortex\Api\Auth\TokenService;
-use Vortex\Api\Repository\OrganizationRepository;
-use Vortex\Api\Repository\UserRepository;
 
 final class AuthenticationService
 {
     public function __construct(
-        private readonly PDO $database,
+        private readonly TransactionManager $transactions,
         private readonly UserRepository $users,
         private readonly OrganizationRepository $organizations,
         private readonly TokenService $tokens,
@@ -138,8 +137,16 @@ final class AuthenticationService
             return '6';
         }
 
-        $this->database->beginTransaction();
-        try {
+        $this->transactions->run(function () use (
+            $registrationNumber,
+            $organizationName,
+            $organizationAddress,
+            $username,
+            $firstname,
+            $lastname,
+            $password,
+            $email
+        ): void {
             $organizationId = $this->organizations->create([
                 'organizationRegNo' => $registrationNumber,
                 'organizationName' => $organizationName,
@@ -156,14 +163,7 @@ final class AuthenticationService
                 'organizationID' => $organizationId,
                 'accepted' => 0,
             ]);
-            $this->database->commit();
-        } catch (Throwable $exception) {
-            if ($this->database->inTransaction()) {
-                $this->database->rollBack();
-            }
-
-            throw $exception;
-        }
+        });
 
         return '7';
     }

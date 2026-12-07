@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace Vortex\Api\Repository;
 
 use PDO;
+use Vortex\Api\Application\Port\BallotRepository as BallotRepositoryPort;
 
-final class BallotRepository
+final class BallotRepository implements BallotRepositoryPort
 {
     public function __construct(private readonly PDO $database)
     {
