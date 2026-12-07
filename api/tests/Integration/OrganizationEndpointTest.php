@@ -7,9 +7,10 @@ use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
+use Vortex\Api\ApiFactory;
 use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\OrganizationService;
+use Vortex\Api\Application\Service\OrganizationService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class OrganizationEndpointTest extends DatabaseTestCase
@@ -94,6 +95,23 @@ final class OrganizationEndpointTest extends DatabaseTestCase
 
         self::assertSame(['pending-employee'], array_column($pending, 'username'));
         self::assertSame(1, $this->service->getPendingUserCount($manager));
+    }
+
+    public function testApprovedOrganizationListingIsAvailableThroughOrganizationService(): void
+    {
+        $this->organizations->create([
+            'organizationRegNo' => 'ORG-PENDING-LIST',
+            'organizationName' => 'Pending Listed Organization',
+            'organizationAddress' => '3 Main Street',
+            'organizationAccepted' => 0,
+        ]);
+
+        $acceptedOrganizations = ApiFactory::organizationService()->listAcceptedOrganizations();
+
+        self::assertSame(
+            ['Manager Organization', 'Other Organization'],
+            array_column($acceptedOrganizations, 'organizationName')
+        );
     }
 
     private function user(string $username, int $type, ?int $organizationId, int $accepted): array

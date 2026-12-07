@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Service;
+namespace Vortex\Api\Application\Service;
 
 use Vortex\Api\Application\Port\OrganizationRepository;
 use Vortex\Api\Application\Port\TransactionManager;
@@ -39,6 +39,11 @@ final class OrganizationService
         $this->requireAdministrator($actor);
 
         return $this->organizations->listPending();
+    }
+
+    public function listAcceptedOrganizations(): array
+    {
+        return $this->organizations->listAccepted();
     }
 
     public function acceptUser(AuthenticatedPrincipal $actor, string $targetUsername): bool

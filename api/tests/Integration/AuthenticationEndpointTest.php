@@ -9,7 +9,7 @@ use Vortex\Api\Auth\TokenRepository;
 use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\AuthenticationService;
+use Vortex\Api\Application\Service\AuthenticationService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class AuthenticationEndpointTest extends DatabaseTestCase

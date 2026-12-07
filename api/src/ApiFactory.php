@@ -16,9 +16,9 @@ use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\BallotRepository;
 use Vortex\Api\Repository\PasswordRecoveryRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\AuthenticationService;
+use Vortex\Api\Application\Service\AuthenticationService;
+use Vortex\Api\Application\Service\OrganizationService;
 use Vortex\Api\Service\BallotService;
-use Vortex\Api\Service\OrganizationService;
 use Vortex\Api\Service\PasswordRecoveryService;
 use Vortex\Api\Service\SecurityKeyMailService;
 

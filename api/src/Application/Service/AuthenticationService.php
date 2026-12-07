@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Service;
+namespace Vortex\Api\Application\Service;
 
 use Vortex\Api\Application\Port\OrganizationRepository;
 use Vortex\Api\Application\Port\TransactionManager;
