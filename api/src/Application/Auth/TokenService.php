@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Vortex\Api\Auth;
+namespace Vortex\Api\Application\Auth;
 
 use DateTimeImmutable;
 use DateTimeZone;

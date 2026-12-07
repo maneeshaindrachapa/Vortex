@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Vortex\Api\Auth;
 
+use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 use Vortex\Api\Domain\Auth\AuthorizationException;
 

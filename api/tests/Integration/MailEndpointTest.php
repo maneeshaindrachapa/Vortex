@@ -7,13 +7,13 @@ use RuntimeException;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
+use Vortex\Api\Application\Auth\TokenService;
+use Vortex\Api\Application\Service\SecurityKeyMailService;
 use Vortex\Api\Auth\TokenRepository;
-use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Mail\MailTransport;
 use Vortex\Api\Repository\BallotRepository;
 use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\SecurityKeyMailService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class MailEndpointTest extends DatabaseTestCase

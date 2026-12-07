@@ -6,10 +6,10 @@ namespace Vortex\Api\Tests\Unit;
 use RuntimeException;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
+use Vortex\Api\Application\Service\PasswordRecoveryService;
 use Vortex\Api\Mail\MailTransport;
 use Vortex\Api\Repository\PasswordRecoveryRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\PasswordRecoveryService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class PasswordRecoveryTest extends DatabaseTestCase

@@ -9,7 +9,7 @@ use Vortex\Api\Application\Port\UserRepository;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Domain\Validation;
-use Vortex\Api\Auth\TokenService;
+use Vortex\Api\Application\Auth\TokenService;
 
 final class AuthenticationService
 {

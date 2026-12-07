@@ -5,12 +5,12 @@ namespace Vortex\Api\Tests\Integration;
 
 use Vortex\Api\Domain\Auth\AuthorizationException;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
+use Vortex\Api\Application\Auth\TokenService;
+use Vortex\Api\Application\Service\BallotService;
 use Vortex\Api\Auth\TokenRepository;
-use Vortex\Api\Auth\TokenService;
 use Vortex\Api\Repository\BallotRepository;
 use Vortex\Api\Repository\OrganizationRepository;
 use Vortex\Api\Repository\UserRepository;
-use Vortex\Api\Service\BallotService;
 use Vortex\Api\Tests\Support\DatabaseTestCase;
 
 final class BallotEndpointTest extends DatabaseTestCase

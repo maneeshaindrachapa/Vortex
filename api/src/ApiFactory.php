@@ -7,7 +7,7 @@ use PDO;
 use Vortex\Api\Domain\Validation;
 use Vortex\Api\Auth\RequestAuthenticator;
 use Vortex\Api\Auth\TokenRepository;
-use Vortex\Api\Auth\TokenService;
+use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Database\ConnectionFactory;
 use Vortex\Api\Infrastructure\Database\PdoTransactionManager;
 use Vortex\Api\Mail\MailTransport;
@@ -17,10 +17,10 @@ use Vortex\Api\Repository\BallotRepository;
 use Vortex\Api\Repository\PasswordRecoveryRepository;
 use Vortex\Api\Repository\UserRepository;
 use Vortex\Api\Application\Service\AuthenticationService;
+use Vortex\Api\Application\Service\BallotService;
 use Vortex\Api\Application\Service\OrganizationService;
-use Vortex\Api\Service\BallotService;
-use Vortex\Api\Service\PasswordRecoveryService;
-use Vortex\Api\Service\SecurityKeyMailService;
+use Vortex\Api\Application\Service\PasswordRecoveryService;
+use Vortex\Api\Application\Service\SecurityKeyMailService;
 
 final class ApiFactory
 {

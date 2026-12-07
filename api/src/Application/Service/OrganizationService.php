@@ -6,7 +6,7 @@ namespace Vortex\Api\Application\Service;
 use Vortex\Api\Application\Port\OrganizationRepository;
 use Vortex\Api\Application\Port\TransactionManager;
 use Vortex\Api\Application\Port\UserRepository;
-use Vortex\Api\Auth\TokenService;
+use Vortex\Api\Application\Auth\TokenService;
 use Vortex\Api\Domain\Auth\AuthenticatedPrincipal;
 use Vortex\Api\Domain\Auth\AuthorizationException;
 
