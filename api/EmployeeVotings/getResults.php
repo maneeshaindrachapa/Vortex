@@ -1,21 +1,24 @@
 <?php
-include "../Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/../bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-
-if (sizeof($data) != null) {
-    $votingballotID = $data->votingballotID;
-    $votingoptionIDs=$data->votingoptionIDs;
-    $resultArray=array();
-    
-    for($i=0;$i<sizeof($votingoptionIDs);$i++){
-        $votingoptionID=$votingoptionIDs[$i]->votingoptionID;
-        $query = "SELECT count(votingoptionID) FROM voters where votingballotID='$votingballotID' and votingoptionID='$votingoptionID'";
-        $results = $crud->getData($query);
-        
-        array_push($resultArray,(int)$results[0]['count(votingoptionID)']);//get the option count
-    }
-    echo json_encode($resultArray);
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['votingballotID', 'votingoptionIDs']);
+$principal = \Vortex\Api\ApiFactory::requestAuthenticator()->requirePrincipal();
+$ballotId = filter_var($request['votingballotID'], FILTER_VALIDATE_INT);
+$requestedOptions = $request['votingoptionIDs'];
+if ($ballotId === false || !is_array($requestedOptions)) {
+    throw new \Vortex\Api\Http\ClientInputException('Ballot result fields are invalid.');
 }
-?>
+$optionIds = [];
+foreach ($requestedOptions as $option) {
+    $optionId = $option instanceof stdClass
+        ? filter_var($option->votingoptionID ?? null, FILTER_VALIDATE_INT)
+        : false;
+    if ($optionId === false) {
+        throw new \Vortex\Api\Http\ClientInputException('Voting option IDs must be integers.');
+    }
+    $optionIds[] = $optionId;
+}
+\Vortex\Api\Http\JsonResponse::sendValue(
+    \Vortex\Api\ApiFactory::ballotService()->resultsForBallot($principal, $ballotId, $optionIds)
+);

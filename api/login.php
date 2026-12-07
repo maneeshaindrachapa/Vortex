@@ -1,22 +1,15 @@
 <?php
-include "Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/bootstrap.php';
 
-$logindata = json_decode(file_get_contents("php://input"));
-if (sizeof($logindata) != 0) {
-    $username = $logindata->username;
-    $password = $logindata->password;
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['username', 'password']);
+if (!is_string($request['username']) || !is_string($request['password'])) {
+    throw new \Vortex\Api\Http\ClientInputException('Username and password must be strings.');
+}
 
-    $query = "SELECT username,password,type,accepted FROM user where username='$username' and password=MD5('$password')";
-    $data = $crud->getData($query);
-    if(sizeof($data)!=null){
-        if($data[0]['accepted']==0){
-            echo json_encode("-1");
-        }
-        else{
-            echo json_encode($data[0]);
-        }
-    }else{
-        echo ("-2");
-    }
+$result = \Vortex\Api\ApiFactory::authenticationService()->login($request['username'], $request['password']);
+if (is_array($result) || $result === '-1') {
+    \Vortex\Api\Http\JsonResponse::sendValue($result);
+} else {
+    \Vortex\Api\Http\JsonResponse::sendText($result);
 }

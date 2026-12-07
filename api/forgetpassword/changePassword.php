@@ -1,14 +1,19 @@
 <?php
-include "../Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/../bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-if (sizeof($data) != 0) {
-    $email = $data->email;
-    $password = $data->password;
-
-    $query1 = "UPDATE user set password=MD5('$password') where email='$email'";
-    $data1 = $crud->execute($query1);
-
-    echo json_encode($data1);
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['email', 'code', 'password']);
+if (
+    !is_string($request['email'])
+    || (!is_string($request['code']) && !is_int($request['code']))
+    || !is_string($request['password'])
+) {
+    throw new \Vortex\Api\Http\ClientInputException('Password recovery fields are invalid.');
 }
+
+$updated = \Vortex\Api\ApiFactory::passwordRecoveryService()->completeReset(
+    trim($request['email']),
+    (string) $request['code'],
+    $request['password']
+);
+\Vortex\Api\Http\JsonResponse::sendValue($updated);

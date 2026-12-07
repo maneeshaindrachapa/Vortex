@@ -1,26 +1,14 @@
 <?php
-include "../Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/../bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-if (sizeof($data) != 0) {
-    $organizationID = $data->organizationID;
-    $ballotID = $data->ballotID;
-    $username = $data->username;
-
-    $query = "start transaction";
-    $data = $crud->execute($query);
-
-    $query2 = "select voterID from user left outer join voters on user.username=voters.username where voters.username='$username' and votingballotID='$ballotID'";
-    $data2 = $crud->getData($query2);
-    $voterID = $data2[0]["voterID"];
-
-    $query1 = "delete from voters where voterID='$voterID'";
-    $data1 = $crud->execute($query1);
-
-    if ($data1 && $data2) {
-        $query3 = "commit";
-        $data3 = $crud->execute($query3);
-        echo json_encode($data3);
-    }
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['organizationID', 'ballotID', 'username']);
+$principal = \Vortex\Api\ApiFactory::requestAuthenticator()->requirePrincipal();
+$organizationId = filter_var($request['organizationID'], FILTER_VALIDATE_INT);
+$ballotId = filter_var($request['ballotID'], FILTER_VALIDATE_INT);
+if ($organizationId === false || $ballotId === false || !is_string($request['username'])) {
+    throw new \Vortex\Api\Http\ClientInputException('Voter removal fields are invalid.');
 }
+\Vortex\Api\Http\JsonResponse::sendValue(
+    \Vortex\Api\ApiFactory::ballotService()->removeVoter($principal, $ballotId, $request['username'])
+);

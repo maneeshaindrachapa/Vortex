@@ -1,71 +1,50 @@
 <?php
+declare(strict_types=1);
+
 class Validation
 {
-    public function check_empty($data, $fields)
+    public function check_empty(array $data, array $fields): ?string
     {
         $msg = null;
-        foreach ($fields as $value) {
-            if (empty($data[$value])) {
-                $msg = "$value field empty <br>";
+        foreach ($fields as $field) {
+            $value = $data[$field] ?? null;
+            if (!is_scalar($value) || trim((string) $value) === '') {
+                $msg = "$field field empty <br>";
             }
         }
+
         return $msg;
     }
 
-    //email validation
-    public function is_email_valid($email)
+    public function is_email_valid(string $email): bool
     {
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return true;
-        }
-        return false;
+        return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
     }
 
-    //address validation
-    public function is_address_valid($address)
+    public function is_address_valid(string $address): bool
     {
         $string_exp = "/^[A-Za-z0-9 ,.'-]+$/";
-        if (strlen($address) > 0 && preg_match($string_exp, $address)) {
-            return true;
-        }
-        return false;
+        return strlen($address) > 0 && preg_match($string_exp, $address) === 1;
     }
 
-    //password length validation
-    public function password_length($password)
+    public function password_length(string $password): bool
     {
-        if (strlen($password) >= 8) {
-            return true;
-        }
-        return false;
+        return strlen($password) >= 8;
     }
 
-    //password valid check
-    public function is_password_valid($password, $re_password)
+    public function is_password_valid(string $password, string $rePassword): bool
     {
-        if ($password == $re_password) {
-            return true;
-        }
-        return false;
+        return $password === $rePassword;
     }
 
-    //name validation
-    public function is_name_valid($Name)
+    public function is_name_valid(string $name): bool
     {
         $string_exp = "/^[A-Za-z]+$/";
-        if (preg_match($string_exp, $Name)) {
-            return true;
-        }
-        return false;
+        return preg_match($string_exp, $name) === 1;
     }
 
-    //telephone validation
-    public function is_tel_valid($telephoneNo)
+    public function is_tel_valid(string $telephoneNo): bool
     {
-        $tel_string = '/^[0-9]{10}+$/'; //10 digits in tel no
-        if (preg_match($tel_string, $telephoneNo)) {
-            return true;
-        }
-        return false;
+        return preg_match('/^[0-9]{10}$/', $telephoneNo) === 1;
     }
 }

@@ -1,0 +1,6 @@
+.env
+.git
+.phpunit.cache
+coverage
+vendor
+PHPMailer/vendor

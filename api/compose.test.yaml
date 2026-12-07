@@ -1,0 +1,29 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: vortex_test
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--user=root"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: test
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: vortex_test
+      DB_USER: root
+      DB_PASSWORD: ""
+    depends_on:
+      mysql:
+        condition: service_healthy

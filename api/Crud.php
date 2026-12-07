@@ -1,44 +1,23 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept");
+declare(strict_types=1);
 
-include_once 'DbConfig.php';
+require_once __DIR__ . '/DbConfig.php';
 
 class Crud extends DbConfig
 {
-    public function __construct()
+    public function getData(string $query, array $parameters = []): array
     {
-        parent::__construct();
+        $statement = $this->connection->prepare($query);
+        $statement->execute($parameters);
+
+        return $statement->fetchAll();
     }
 
-    public function getData($query)
+    public function execute(string $query, array $parameters = []): bool
     {
-        $result = $this->connection->query($query);
-        if ($result == false) {
-            echo $this->connection->error;
-            return false;
-        }
+        $statement = $this->connection->prepare($query);
+        $statement->execute($parameters);
 
-        $rows = array();
-        while ($row = $result->fetch_assoc()) {
-            $rows[] = $row;
-        }
-        return $rows;
-    }
-
-    public function execute($query)
-    {
-        $result = $this->connection->query($query);
-        if ($result == false) {
-            echo $this->connection->error;
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    public function escape_string($value)
-    {
-        return $this->connection->real_escape_string($value);
+        return true;
     }
 }

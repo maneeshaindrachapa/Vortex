@@ -1,26 +1,25 @@
 <?php
-include "Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-if (sizeof($data) != 0) {
-    $votingballotID = $data->votingballotID;
-    $pubSecKey=$data->publicSecurityKey;
-    $priSecKey=$data->privateSecurityKey;
-    $username=$data->username;
-    $query="start transaction";
-    $resData=$crud->execute($query);
-
-    $query1 = "SELECT publicKey FROM votingballot where votingballotID='$votingballotID' and publicKey=('$pubSecKey')";
-    $resData1 = $crud->getData($query1);
-
-    $query2="SELECT privateKey FROM voters where username='$username' and votingballotID='$votingballotID' and privateKey=MD5('$priSecKey')";
-    $resData2=$crud->getData($query2);
-
-    $query4="commit";
-    $resData4=$crud->execute($query4);
-
-    if(sizeof($resData1)!=null && sizeof($resData2)!=null){
-        echo json_encode($resData4);
-    }
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields(
+    $request,
+    ['votingballotID', 'publicSecurityKey', 'privateSecurityKey', 'username']
+);
+$principal = \Vortex\Api\ApiFactory::requestAuthenticator()->requirePrincipal();
+$ballotId = filter_var($request['votingballotID'], FILTER_VALIDATE_INT);
+if (
+    $ballotId === false
+    || !is_string($request['publicSecurityKey'])
+    || !is_string($request['privateSecurityKey'])
+) {
+    throw new \Vortex\Api\Http\ClientInputException('Security key fields are invalid.');
 }
+\Vortex\Api\Http\JsonResponse::sendValue(
+    \Vortex\Api\ApiFactory::ballotService()->checkSecurity(
+        $principal,
+        $ballotId,
+        $request['publicSecurityKey'],
+        $request['privateSecurityKey']
+    )
+);

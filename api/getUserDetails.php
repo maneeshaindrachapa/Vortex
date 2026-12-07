@@ -1,12 +1,9 @@
 <?php
-include "Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-if (sizeof($data) != 0) {
-    $username = $data->username;
-
-    $query = "SELECT username,firstname,lastname,email FROM user where username='$username'";
-    $data = $crud->getData($query);
-    echo json_encode($data[0]);
-}
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['username']);
+$principal = \Vortex\Api\ApiFactory::requestAuthenticator()->requirePrincipal();
+\Vortex\Api\Http\JsonResponse::sendValue(
+    \Vortex\Api\ApiFactory::authenticationService()->getUserDetails($principal)
+);

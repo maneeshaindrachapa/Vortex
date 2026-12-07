@@ -1,33 +1,15 @@
 <?php
-include "../Crud.php";
-$crud = new Crud();
+require_once __DIR__ . '/../bootstrap.php';
 
-$data = json_decode(file_get_contents("php://input"));
-if (sizeof($data) != 0) {
-    //json variables
-    $email = $data->email;
-    $code = $data->code;
-    $currentTime = date('Y-m-d H:i:s');
-
-    //sql query
-    $query1 = "SELECT * FROM forgetpassword where email='$email'";
-    $data1 = $crud->getData($query1);
-
-    //database variables
-    $expirationTime = $data1[0]['expirationTime'];
-    $randomCode = $data1[0]['randomCode'];
-
-    if ($code == $randomCode) {
-        $temp_current_time = strtotime($currentTime);
-        $temp_expiration_time = strtotime($expirationTime);
-
-        //differntiatiateTime
-        if (($temp_expiration_time - $temp_current_time) > 0) {
-            echo json_encode("0"); //password changed allowed
-        } else {
-            echo json_encode("1"); //time expired
-        }
-    } else {
-        echo json_encode("2"); //code error
-    }
+$request = \Vortex\Api\Http\JsonRequest::fromGlobals();
+\Vortex\Api\Http\JsonRequest::requireFields($request, ['email', 'code']);
+$code = $request['code'];
+if (!is_string($request['email']) || (!is_string($code) && !is_int($code))) {
+    throw new \Vortex\Api\Http\ClientInputException('Recovery code fields are invalid.');
 }
+
+$status = \Vortex\Api\ApiFactory::passwordRecoveryService()->verifyCode(
+    trim($request['email']),
+    (string) $code
+);
+\Vortex\Api\Http\JsonResponse::sendValue($status);
