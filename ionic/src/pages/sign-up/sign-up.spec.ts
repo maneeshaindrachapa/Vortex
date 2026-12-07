@@ -1,76 +1,94 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule } from 'ionic-angular';
-import { MyApp } from '../../app/app.component';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '../../providers/auth-service/auth-service';
 import { SignUpPage } from './sign-up';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { NavMock, LoadingControllerMock, AuthServiceMock } from '../../mocks';
-import { IonicStorageModule } from '@ionic/storage';
 
-let comp: SignUpPage;
-let fixture: ComponentFixture<SignUpPage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page:SignUp Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [MyApp, SignUpPage],
-            providers: [
-                {provide:AuthServiceProvider,useClass:AuthServiceMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(MyApp),
-                IonicStorageModule.forRoot()
-            ]
-        }).compileComponents();
-    }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(SignUpPage);
-        comp    = fixture.componentInstance;
-    });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
+describe('SignUpPage', () => {
+  const auth = {
+    loadOrganizations: vi.fn(),
+    register: vi.fn(),
+  };
 
-    it('SignUp page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
+  beforeEach(async () => {
+    auth.loadOrganizations.mockReturnValue(of([
+      {
+        organizationID: 8,
+        organizationRegNo: 'R-8',
+        organizationName: 'Example Org',
+        organizationAddress: '8 Example Street',
+        organizationAccepted: 1,
+      },
+    ]));
+    auth.register.mockReturnValue(of('4'));
 
-    it("Register Function test", function(){
-        let signFunc=fixture.debugElement.injector.get(SignUpPage);
-        expect(signFunc.register()).toBeTruthy; 
-    });
+    await TestBed.configureTestingModule({
+      imports: [SignUpPage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+      ],
+    }).compileComponents();
+  });
 
-    it("Organizations Loading Function test", function(){
-        let signFunc=fixture.debugElement.injector.get(SignUpPage);
-        expect(signFunc.loadOrganization()).toBeTruthy;   
+  afterEach(() => vi.restoreAllMocks());
+
+  it('loads the organization choices and rejects invalid input without a registration request', () => {
+    const fixture = TestBed.createComponent(SignUpPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(auth.loadOrganizations).toHaveBeenCalledOnce();
+    expect(page.organizations).toHaveLength(1);
+
+    page.register();
+
+    expect(auth.register).not.toHaveBeenCalled();
+    expect(page.isSubmitting).toBe(false);
+  });
+
+  it('registers a valid account and reports a successful result', () => {
+    const page = TestBed.createComponent(SignUpPage).componentInstance;
+    page.form.setValue({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+      username: 'ada',
+      password: 'secret123',
+      organizationID: 8,
     });
 
-    it("Show Alert Function test", function(){
-        let alert= fixture.debugElement.injector.get(AlertController);
-        spyOn(alert, 'create');
-        fixture.detectChanges();
+    page.register();
 
-        //de = fixture.debugElement.query(By.css('.submit-btn'));
-        //de.triggerEventHandler('click', null);
-        expect(alert.create({title: 'title',subTitle: "sub-title",buttons: ['OK']})).toBeTruthy;
+    expect(auth.register).toHaveBeenCalledWith({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+      username: 'ada',
+      password: 'secret123',
+      organizationID: 8,
     });
+    expect(page.successMessage).toContain('Account created');
+    expect(page.isSubmitting).toBe(false);
+  });
+
+  it('shows a recoverable error and clears loading after a network failure', () => {
+    const page = TestBed.createComponent(SignUpPage).componentInstance;
+    page.form.setValue({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+      username: 'ada',
+      password: 'secret123',
+      organizationID: 8,
+    });
+    auth.register.mockReturnValue(throwError(() => new Error('offline')));
+
+    page.register();
+
+    expect(page.errorMessage).toContain('Unable');
+    expect(page.isSubmitting).toBe(false);
+  });
 });

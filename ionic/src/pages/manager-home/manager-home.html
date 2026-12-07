@@ -1,66 +1,59 @@
 <ion-header>
-  <ion-navbar color="dark">
-    <ion-buttons start>
-      <button ion-button (click)="openMenu()">
-        <!--open menu-->
-        <ion-icon name="menu"></ion-icon>
-      </button>
-    </ion-buttons>
-    <ion-title>
-      Manager | Home
-    </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="logout()">
-        <ion-icon name="log-out"></ion-icon>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-menu-button slot="start"></ion-menu-button>
+    <ion-title>Manager | Home</ion-title>
+    <ion-button slot="end" fill="clear" (click)="editProfile()">Edit Profile</ion-button>
+    <ion-button slot="end" fill="clear" (click)="logout()" [disabled]="isLoggingOut">Log Out</ion-button>
+  </ion-toolbar>
 </ion-header>
 
-<!--managers cannot vote so managers can see all the votingPolls on going in thier organization-->
-<ion-content class="ion-content">
-  <ion-searchbar (ionInput)="getVotingBallotDetails($event)" *ngIf="isVotingBallots"></ion-searchbar>
+<ion-content class="ion-padding">
+  <main>
+    <ion-searchbar
+      aria-label="Search voting ballots"
+      (ionInput)="search($event.detail.value ?? '')"></ion-searchbar>
 
-  <!-- added a refresher to refresh page-->
-  <ion-refresher (ionRefresh)="doRefresh($event)" class="ion-refresh">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="Pull to refresh" refreshingSpinner="circles" refreshingText="Refreshing...">
-    </ion-refresher-content>
-  </ion-refresher>
+    @if (isLoading) {
+      <p role="status"><ion-spinner name="crescent"></ion-spinner> Loading voting ballots...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p role="status" aria-live="polite">{{ successMessage }}</p>
+    }
 
-  <ion-list>
-    <ion-item *ngFor="let item of items">
-      <ion-card class="ion-card">
-        <img src="{{item.image}}" />
-        <ion-card-content>
-          <ion-card-title class="ion-card-title">
-            {{item.votingballotName}}
-          </ion-card-title>
-          <p class="ion-card-paragraph" style="white-space:pre-line;">
-            {{item.votingballotDescription}}
-          </p>
-          <br>
-          <strong>Starting Time:</strong>&nbsp;
-          <span class="ion-card-details">{{item.startDate}} | {{item.startTime}}</span>
-          <br>
-          <strong>Ending Time&nbsp;&nbsp;:</strong>&nbsp;
-          <span class="ion-card-details">{{item.endDate}} | {{item.endTime}}</span>
-          <br>
+    <ion-list>
+      @for (ballot of items; track ballot.votingBallotID) {
+        <ion-item>
+          <ion-card>
+            @if (ballot.image) {
+              <ion-img [src]="ballot.image" [alt]="ballot.votingBallotName"></ion-img>
+            }
+            <ion-card-header>
+              <ion-card-title>{{ ballot.votingBallotName }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ ballot.votingBallotDescription }}</p>
+              <p><strong>Starts:</strong> {{ ballot.startDate }} {{ ballot.startTime }}</p>
+              <p><strong>Ends:</strong> {{ ballot.endDate }} {{ ballot.endTime }}</p>
+              @if (ballot.viewResults) {
+                <ion-button fill="clear" (click)="viewResults(ballot.votingBallotID)">View Results</ion-button>
+              }
+              @if (ballot.addEmployees) {
+                <ion-button fill="clear" (click)="addEmployees(ballot.votingBallotID, ballot.organizationID)">Add Users</ion-button>
+              }
+              <ion-button fill="clear" color="danger" (click)="removeBallot(ballot.votingBallotID)" [disabled]="isRemoving">
+                {{ isRemoving ? 'Deleting...' : 'Delete Ballot' }}
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-item>
+      }
+    </ion-list>
 
-          <button ion-button icon-left clear small class="result-button" *ngIf="item.viewResults" (click)="viewResults(item.votingballotID)">
-            <ion-icon name="stats" class="ionicons"></ion-icon>&nbsp;
-            <span class="ion-card-details">View Results</span>
-          </button>
-          <button ion-button icon-left clear small class="adduser-button" *ngIf="item.addEmployees" (click)="addEmployee(item.votingballotID,item.organizationID)">
-            <ion-icon name="person-add" class="ionicons"></ion-icon>&nbsp;
-            <span class="ion-card-details" >Add Users</span>
-          </button>
-          <button ion-button icon-left clear small class="delete-button" (click)="remove(item.votingballotID)">
-            <ion-icon name="close-circle" class="ionicons"></ion-icon>&nbsp;
-            <span class="ion-card-details">Delete Ballot</span>
-          </button>
-        </ion-card-content>
-      </ion-card>
-    </ion-item>
-  </ion-list>
-  <h2 *ngIf="!isVotingBallots" id='noBallot'>There are no Voting Ballots, Go ahead and Create a One <br><br> Click Menu &rarr; Select Create Voting Ballot</h2>
+    @if (!isLoading && !errorMessage && items.length === 0) {
+      <h2>There are no voting ballots. Create one from the manager menu.</h2>
+    }
+  </main>
 </ion-content>

@@ -1,72 +1,109 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule } from 'ionic-angular';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '../../providers/auth-service/auth-service';
 import { EditProfilePage } from './edit-profile';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { NavMock, LoadingControllerMock, AuthServiceMock, BallotMock } from '../../mocks';
-import { IonicStorageModule } from '@ionic/storage';
-import { Storage } from '@ionic/storage';
 
-let comp: EditProfilePage;
-let fixture: ComponentFixture<EditProfilePage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page:Edit Profile Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [EditProfilePage],
-            providers: [
-                {provide:AuthServiceProvider,useClass:AuthServiceMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(EditProfilePage),
-                IonicStorageModule.forRoot()
-            ]
-        }).compileComponents();
+describe('EditProfilePage', () => {
+  const auth = {
+    getUser: vi.fn(),
+    getUserDetails: vi.fn(),
+    editProfile: vi.fn(),
+    changePassword: vi.fn(),
+    logout: vi.fn(),
+  };
+
+  beforeEach(async () => {
+    auth.getUser.mockReturnValue('ada');
+    auth.getUserDetails.mockReturnValue(of({
+      username: 'ada',
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
     }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(EditProfilePage);
-        comp    = fixture.componentInstance;
+    auth.editProfile.mockReturnValue(of('0'));
+    auth.changePassword.mockReturnValue(of('1'));
+    auth.logout.mockReturnValue(of(true));
+
+    await TestBed.configureTestingModule({
+      imports: [EditProfilePage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('loads the signed-in user details into the profile form', () => {
+    const fixture = TestBed.createComponent(EditProfilePage);
+    fixture.detectChanges();
+
+    expect(auth.getUserDetails).toHaveBeenCalledWith('ada');
+    expect(fixture.componentInstance.profileForm.value).toEqual({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
     });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
- 
-    it('Edit Profile page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
-    
-    it('Change Password with all correct values',()=>{
-        let temp=fixture.debugElement.injector.get(EditProfilePage);
-        temp.passwordDetails.currentPassword='123123123';
-        temp.passwordDetails.newPassword='123123123';
-        temp.passwordDetails.confirmPassword='123123123'
-        expect(temp.changePassword()).toBeTruthy;
-    });
-    it('Change Password with retype password error value',()=>{
-        let temp=fixture.debugElement.injector.get(EditProfilePage);
-        temp.passwordDetails.currentPassword='123123123';
-        temp.passwordDetails.newPassword='123123123';
-        temp.passwordDetails.confirmPassword='123123124'
-        expect(temp.changePassword()).toBeTruthy;
+  });
+
+  it('does not submit invalid profile data', () => {
+    const page = TestBed.createComponent(EditProfilePage).componentInstance;
+
+    page.saveProfile();
+
+    expect(auth.editProfile).not.toHaveBeenCalled();
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('updates profile data and validates password confirmation', () => {
+    const page = TestBed.createComponent(EditProfilePage).componentInstance;
+    page.profileForm.setValue({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
     });
 
+    page.saveProfile();
+
+    expect(auth.editProfile).toHaveBeenCalledWith('ada', {
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+    });
+    expect(page.successMessage).toContain('Profile updated');
+
+    page.passwordForm.setValue({
+      currentPassword: 'old-secret',
+      newPassword: 'new-secret123',
+      confirmPassword: 'different-secret',
+    });
+    page.changePassword();
+
+    expect(auth.changePassword).not.toHaveBeenCalled();
+    expect(page.errorMessage).toContain('do not match');
+  });
+
+  it('logs out through the API before navigating to login', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const page = TestBed.createComponent(EditProfilePage).componentInstance;
+
+    page.logout();
+
+    expect(auth.logout).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith('/login');
+  });
+
+  it('shows a recoverable profile-load error', () => {
+    auth.getUserDetails.mockReturnValue(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(EditProfilePage);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.errorMessage).toContain('Unable');
+    expect(fixture.componentInstance.isLoading).toBe(false);
+  });
 });

@@ -1,111 +1,188 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable, finalize, map } from 'rxjs';
+import { apiUrl } from '../api-url';
+import {
+  ApiStatus,
+  Ballot,
+  LoginResponse,
+  Organization,
+  PasswordDetails,
+  UserDetails,
+  UserProfile,
+  UserSummary,
+} from '../api-types';
+import { AuthTokenService } from './auth-token.service';
 
-//adding http module and rxjs module
-import { Http, Headers } from "@angular/http";
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/operator/map';
-import { Storage } from '@ionic/storage';
-
-@Injectable()
-export class AuthServiceProvider {
+export interface LoginCredentials {
   username: string;
-  constructor(public http: Http, private storage:Storage) {
-  }
-  //set user
-  public setUser(username) {
+  password: string;
+}
+
+export interface UserRegistration {
+  username: string;
+  firstname: string;
+  lastname: string;
+  password: string;
+  email: string;
+  organizationID: number;
+}
+
+export interface CompanyRegistration {
+  username: string;
+  firstname: string;
+  lastname: string;
+  password: string;
+  email: string;
+  companyRegNo: string;
+  companyName: string;
+  address: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly tokens = inject(AuthTokenService);
+  private username: string | null = null;
+  private userType: number | null = null;
+
+  setUser(username: string | null): void {
     this.username = username;
   }
 
-  //get user
-  public getUser() {
-    return this.username;
+  getUser(): string | null {
+    return this.tokens.getToken() === null ? null : this.username;
   }
 
-  //login 
-  public login(credentials) {
-    if (credentials.email === null || credentials.password === null) {
-      return Observable.throw("Please insert credentials");
-    } else {
-      var headers = new Headers();
-      headers.append('Content-Type', 'application/X-www-form=urlencoded');
-      return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/login.php",JSON.stringify({ "username": credentials.username, "password": credentials.password })).map(res => res.json());
-    }
+  getUserType(): number | null {
+    return this.tokens.getToken() === null ? null : this.userType;
   }
 
-  //log out
-  public logout() {
-    this.storage.clear();
-    this.storage.set("userDetails",{username:"",password:""});
-    return Observable.create(observer => {
-      observer.next(true);
-      observer.complete();
+  login(credentials: LoginCredentials): Observable<LoginResponse | string> {
+    return this.http.post<unknown>(apiUrl('login.php'), {
+      username: credentials.username,
+      password: credentials.password,
+    }).pipe(
+      map((response) => {
+        if (typeof response === 'string') {
+          this.clearSession();
+          return response;
+        }
+
+        if (!this.isLoginResponse(response)) {
+          throw new Error('Invalid login response');
+        }
+
+        this.tokens.setToken(response.accessToken);
+        this.username = response.username;
+        this.userType = response.type;
+        return response;
+      }),
+    );
+  }
+
+  register(credentials: UserRegistration): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(apiUrl('signup.php'), credentials);
+  }
+
+  registerCompany(credentials: CompanyRegistration): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(apiUrl('registerCompany.php'), {
+      username: credentials.username,
+      firstname: credentials.firstname,
+      lastname: credentials.lastname,
+      password: credentials.password,
+      email: credentials.email,
+      organizationRegNo: credentials.companyRegNo,
+      organizationName: credentials.companyName,
+      organizationAddress: credentials.address,
     });
   }
 
-  //register
-  public register(credentials) {
-      return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/signup.php", JSON.stringify({ "username": credentials.username, "firstname": credentials.firstname, "lastname": credentials.lastname, "password": credentials.password, "email": credentials.email, "organizationID": credentials.organizationID })).map(res => res.json());
+  loadOrganizations(): Observable<Organization[]> {
+    return this.http.get<Organization[]>(apiUrl('organizationsLog.php'));
   }
 
-  //register company
-  public registerCompany(credentials) {
-      return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/registerCompany.php", JSON.stringify({ "username": credentials.username, "firstname": credentials.firstname, "lastname": credentials.lastname, "password": credentials.password, "email": credentials.email, "organizationRegNo":credentials.companyRegNo,"organizationName":credentials.companyName,"organizationAddress":credentials.address  })).map(res => res.json());
+  getVotingBallots(): Observable<Ballot[]> {
+    return this.http.post<Ballot[]>(apiUrl('getVotingBallots.php'), {
+      username: this.requireUser(),
+    });
   }
 
-  //load organizations
-  public loadOrganizations() {
-    return this.http.get("https://vortexmobievotingapp.000webhostapp.com/vortex/api/organizationsLog.php").map(res => res.json())
+  getEmployeeVotingBallots(username: string): Observable<Ballot[]> {
+    return this.http.post<Ballot[]>(
+      apiUrl('EmployeeVotings/getEmployeeVotingBallots.php'),
+      { username },
+    );
   }
 
-  //getting voting ballots
-  public getVotingBallots() {
-    console.log(this.username);
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/getVotingBallots.php",JSON.stringify({"username":this.username})).map(res => res.json());
+  getUserDetails(username: string): Observable<UserDetails> {
+    return this.http.post<UserDetails>(apiUrl('getUserDetails.php'), { username });
   }
 
-  //get voting ballots for employee
-  public getEmployeeVotingBallots(username) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/EmployeeVotings/getEmployeeVotingBallots.php", JSON.stringify({ "username": username })).map(res => res.json());
+  editProfile(username: string, userDetails: UserProfile): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(apiUrl('editProfile.php'), { username, userDetails });
   }
 
-  //get userdetails
-  public getUserDetails(username) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/getUserDetails.php",JSON.stringify({ "username": username })).map(res => res.json());
+  changePassword(username: string, passwordDetails: PasswordDetails): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(apiUrl('changePassword.php'), { username, passwordDetails });
   }
 
-  //edit Profile
-  public editProfile(username, userDetails) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/editProfile.php", JSON.stringify({ "username": username, "userDetails": userDetails })).map(res => res.json());
+  getRequestNo(username: string): Observable<number> {
+    return this.http.post<number>(apiUrl('getRequestNo.php'), { username });
   }
 
-  //change password
-  public changePassword(username, passwordDetails) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/changePassword.php", JSON.stringify({ "username": username, "passwordDetails": passwordDetails })).map(res => res.json());
+  getUnacceptedUsers(username: string): Observable<UserSummary[]> {
+    return this.http.post<UserSummary[]>(apiUrl('getUnacceptedUsers.php'), { username });
   }
 
-  //getRequestNo
-  public getRequestNo(username) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/getRequestNo.php",JSON.stringify({ "username": username})).map(res => res.json());
+  acceptUser(username: string): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('acceptUser.php'), { username });
   }
 
-  //get unaccepted users
-  public getUnacceptedUsers(username) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/getUnacceptedUsers.php", JSON.stringify({ "username": username})).map(res => res.json());
+  getUnacceptedOrganizations(): Observable<Organization[]> {
+    return this.http.get<Organization[]>(apiUrl('getUnacceptedOrganizations.php'));
   }
 
-  //accept user
-  public acceptUser(username) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/acceptUser.php", JSON.stringify({ "username": username})).map(res => res.json());
+  acceptOrganization(organizationId: number): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('acceptOrganization.php'), {
+      oraganizationID: organizationId,
+    });
   }
 
-  //get unaccepted organia=zations
-  public getUnacceptedOrganizations(){
-    return this.http.get("https://vortexmobievotingapp.000webhostapp.com/vortex/api/getUnacceptedOrganizations.php").map(res => res.json());
+  logout(): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('logout.php'), {}).pipe(
+      finalize(() => this.clearSession()),
+    );
   }
 
-  //accept an organization
-  public acceptOrganizations(organizationID){
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/acceptOrganization.php", JSON.stringify({ "oraganizationID": organizationID})).map(res => res.json());
+  private requireUser(): string {
+    if (this.username === null) {
+      throw new Error('No authenticated user');
+    }
+
+    return this.username;
   }
 
+  private clearSession(): void {
+    this.tokens.clear();
+    this.username = null;
+    this.userType = null;
+  }
+
+  private isLoginResponse(response: unknown): response is LoginResponse {
+    if (typeof response !== 'object' || response === null) {
+      return false;
+    }
+
+    const login = response as Partial<LoginResponse>;
+    return typeof login.username === 'string'
+      && typeof login.firstname === 'string'
+      && typeof login.lastname === 'string'
+      && typeof login.email === 'string'
+      && typeof login.type === 'number'
+      && (typeof login.organizationID === 'number' || login.organizationID === null)
+      && typeof login.accepted === 'number'
+      && typeof login.accessToken === 'string'
+      && login.accessToken.length > 0;
+  }
 }

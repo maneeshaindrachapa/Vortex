@@ -1,0 +1,8 @@
+{
+  "name": "Vortex",
+  "short_name": "Vortex",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

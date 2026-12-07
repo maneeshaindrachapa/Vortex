@@ -1,38 +1,35 @@
-<ion-content class="login-content" padding>
-  <div *ngIf=viewShow>
-  <ion-row class="logo-row">
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>Vortex</ion-title>
+  </ion-toolbar>
+</ion-header>
 
-    <ion-col width-67>
-      <img src="assets/imgs/logomain.png" />
-    </ion-col>
+<ion-content class="ion-padding">
+  <main>
+    <h1>Login</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <ion-item>
+        <ion-input label="Username" label-placement="stacked" formControlName="username" autocomplete="username"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Password" label-placement="stacked" type="password" formControlName="password" autocomplete="current-password"></ion-input>
+      </ion-item>
+      @if (errorMessage) {
+        <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+      }
+      <ion-button expand="block" type="submit" [disabled]="isLoading">
+        @if (isLoading) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <span>Login</span>
+        }
+      </ion-button>
+    </form>
 
-  </ion-row>
-  <form #registerForm="ngForm">
-    <ion-row>
-      <ion-col>
-        <ion-list inset>
-
-          <ion-item>
-            <ion-input type="text" placeholder="Username" name="username" [(ngModel)]="registerCredentials.username" required id="username" ></ion-input>
-          </ion-item>
-
-          <ion-item>
-            <ion-input type="password" placeholder="Password" name="password" [(ngModel)]="registerCredentials.password" required id="password"></ion-input>
-          </ion-item>
-          
-        </ion-list>
-      </ion-col>
-    </ion-row>
-
-    <ion-row>
-      <ion-col class="signin-col">
-        <button ion-button class="submit-btn" full type="submit" [disabled]="!registerForm.form.valid" (click)="login()">Login</button><!---->
-        <button ion-button class="register-btn" block clear (click)="createAccount()">Create New Account</button>
-        <button ion-button class="forgetpassword-btn" block clear (click)="forgetpassword()">Forgot Password ?</button>
-        <button ion-button class="contactUs-btn" block clear (click)="contactUs()">Contact Us</button>
-      </ion-col>
-    </ion-row>
-
-  </form>
-  </div>
+    <nav aria-label="Account help">
+      <ion-button fill="clear" (click)="createAccount()">Create New Account</ion-button>
+      <ion-button fill="clear" (click)="forgetPassword()">Forgot Password?</ion-button>
+      <ion-button fill="clear" (click)="contactUs()">Contact Us</ion-button>
+    </nav>
+  </main>
 </ion-content>

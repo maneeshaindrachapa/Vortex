@@ -1,97 +1,84 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule } from 'ionic-angular';
-import { MyApp } from '../../app/app.component';
+import { Location } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { PasswordRecoveryService } from '../../providers/forget-password/forget-password';
 import { PasswordChangePage } from './password-change';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { ForgetPasswordProvider } from '../../providers/forget-password/forget-password';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { NavMock, LoadingControllerMock, ForgetPasswordMock } from '../../mocks';
 
-let comp: PasswordChangePage;
-let fixture: ComponentFixture<PasswordChangePage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page: PasswordChange Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [MyApp, PasswordChangePage],
-            providers: [
-                {provide:ForgetPasswordProvider,useClass:ForgetPasswordMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(MyApp)
-            ]
-        }).compileComponents();
-    }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(PasswordChangePage);
-        comp    = fixture.componentInstance;
-    });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
+describe('PasswordChangePage', () => {
+  const recovery = {
+    checkCode: vi.fn(),
+    changePassword: vi.fn(),
+  };
 
-    it('PasswordChange page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
+  beforeEach(async () => {
+    recovery.checkCode.mockReturnValue(of('0'));
+    recovery.changePassword.mockReturnValue(of(true));
 
-    it("CheckCode Function test for correct code", function(){
-        let passwordCG = fixture.debugElement.injector.get(PasswordChangePage);
-        passwordCG.code=12312323;
-        expect(passwordCG.checkCode()).toBeTruthy;
-    });
+    await TestBed.configureTestingModule({
+      imports: [PasswordChangePage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: PasswordRecoveryService, useValue: recovery },
+      ],
+    }).compileComponents();
 
-    it("CheckCode Function test for empty code", function(){
-        let passwordCG = fixture.debugElement.injector.get(PasswordChangePage);
-        expect(passwordCG.checkCode()).toBeTruthy;
+    vi.spyOn(TestBed.inject(Location), 'getState').mockReturnValue({
+      email: 'ada@example.test',
     });
+  });
 
-    it("Change password Function test for empty password", function(){
-        let passwordCG = fixture.debugElement.injector.get(PasswordChangePage);
-        expect(passwordCG.changePassword()).toBeTruthy;    
-    });
-    it("Change password Function test for correct password", function(){
-        let passwordCG = fixture.debugElement.injector.get(PasswordChangePage);
-        passwordCG.password="123123123";
-        expect(passwordCG.changePassword()).toBeTruthy;    
-    });
-    //loading method
-    it("Loading Function test", function(){
-        let loading = fixture.debugElement.injector.get(LoadingController);
-        spyOn(loading, 'create');
-        fixture.detectChanges();
+  afterEach(() => vi.restoreAllMocks());
 
-        expect(loading.create({content: 'Please wait...',dismissOnPageChange: true})).toBeTruthy;
-    });
-    //Show Error Method
-    it("Show Error Function test", function(){
-        let alert= fixture.debugElement.injector.get(AlertController);
-        spyOn(alert, 'create');
-        fixture.detectChanges();
-        expect(alert.create({title: 'title',subTitle: "sub-title",buttons: ['OK']})).toBeTruthy;
-    });
-    //Show Success Method
-    it("Show Success Function test", function(){
-        let alert= fixture.debugElement.injector.get(AlertController);
-        spyOn(alert, 'create');
-        fixture.detectChanges();
-        expect(alert.create({title: 'title',subTitle: "sub-title",buttons: ['OK']})).toBeTruthy;
-    });
+  it('does not verify a malformed code', () => {
+    const page = TestBed.createComponent(PasswordChangePage).componentInstance;
+
+    page.verifyCode();
+
+    expect(recovery.checkCode).not.toHaveBeenCalled();
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('accepts a valid code and enables password reset', () => {
+    const page = TestBed.createComponent(PasswordChangePage).componentInstance;
+    page.codeForm.setValue({ code: '001234' });
+
+    page.verifyCode();
+
+    expect(recovery.checkCode).toHaveBeenCalledWith('ada@example.test', '001234');
+    expect(page.codeVerified).toBe(true);
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('submits the verified code with the new password and returns to login', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const page = TestBed.createComponent(PasswordChangePage).componentInstance;
+    page.codeVerified = true;
+    page.codeForm.setValue({ code: '001234' });
+    page.passwordForm.setValue({ password: 'newsecret123' });
+
+    page.changePassword();
+
+    expect(recovery.changePassword).toHaveBeenCalledWith(
+      'ada@example.test',
+      '001234',
+      'newsecret123',
+    );
+    expect(navigate).toHaveBeenCalledWith('/login');
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('shows network errors and clears loading state during code verification', () => {
+    recovery.checkCode.mockReturnValue(throwError(() => new Error('offline')));
+    const page = TestBed.createComponent(PasswordChangePage).componentInstance;
+    page.codeForm.setValue({ code: '123456' });
+
+    page.verifyCode();
+
+    expect(page.errorMessage).toContain('Unable');
+    expect(page.isLoading).toBe(false);
+  });
 });

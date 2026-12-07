@@ -36,9 +36,7 @@ by Compose and does not use a production database.
 From the repository root:
 
 ```sh
-docker compose -f api/compose.test.yaml run --build --rm tests composer install
-docker compose -f api/compose.test.yaml run --rm tests composer lint
-docker compose -f api/compose.test.yaml run --rm tests composer test
+docker compose -f api/compose.test.yaml run --build --rm tests sh -lc 'composer install && composer lint && composer test'
 ```
 
 The test database guard requires `APP_ENV=test` and a database name ending in
@@ -75,14 +73,99 @@ This migration is additive. The production schema is not tracked here, so
 verify the deployed schema, take a backup, and review the migration against that
 schema before applying it.
 
-The API and Ionic client must be released together: protected API calls now
-require bearer tokens, while the Ionic source still needs its coordinated
-authentication and password-recovery migration. Confirm the production PHP
-version, PDO MySQL extension, database compatibility, SMTP settings, CORS
-origins, HTTPS, and migration state before deployment.
+The API and modern Ionic client must be released together because protected API
+calls require bearer tokens. Confirm the production PHP version, PDO MySQL
+extension, database compatibility, SMTP settings, CORS origins, HTTPS, and
+migration state before deployment. Existing ballot schedule values are
+interpreted as UTC; confirm that matches historical schedules before release.
 
 ## Ionic client
 
-The legacy Ionic application is in [`ionic/`](./ionic/). Its modernization is
-planned separately from the API work; see the implementation plans in
-[`docs/superpowers/plans/`](./docs/superpowers/plans/).
+The supported Ionic Angular/Capacitor application is in [`ionic/`](./ionic/).
+The original Ionic 3/Cordova project is retained as an archived reference in
+[`ionic-legacy/`](./ionic-legacy/); use the modern project for development.
+
+### Prerequisites and local configuration
+
+- Node.js 24 or newer and npm 11.19.0 (the version pinned by `packageManager`).
+- For Android: JDK 21, Android Studio 2026.1.4 or newer, and Android SDK
+  Platform 37. The app uses application ID `io.ionic.starter` to preserve the
+  existing Android identity; confirm the release signing identity separately.
+- A running PHP API and database for end-to-end use. The development client
+  defaults to `http://localhost:8080/`; allow the browser origin
+  `http://localhost:4200` in `CORS_ALLOWED_ORIGINS`. The production build uses
+  the same-origin path `/vortex/api/`. Update
+  [`ionic/src/environments/environment.ts`](./ionic/src/environments/environment.ts)
+  or [`environment.prod.ts`](./ionic/src/environments/environment.prod.ts) if
+  the deployment uses different API paths. API configuration is provided
+  through process/deployment environment variables; `.env` files are not loaded
+  automatically.
+
+The test Compose environment is isolated from production data. See
+[`api/compose.test.yaml`](./api/compose.test.yaml) and
+[`api/.env.example`](./api/.env.example) for the API test setup and local
+configuration variable names.
+
+### Browser development and checks
+
+From the repository root, install the locked client dependencies:
+
+```sh
+(cd ionic && npm ci)
+```
+
+Start the browser development server in a separate terminal:
+
+```sh
+cd ionic && npm start
+```
+
+Run the client checks and production build from the repository root:
+
+```sh
+(cd ionic && npm run lint)
+(cd ionic && npm test -- --watch=false)
+(cd ionic && npm run build)
+```
+
+The clean install reported zero vulnerabilities. npm also warned that install
+scripts for five packages were blocked; lint, tests, the production build, and
+Capacitor checks all passed without approving those scripts.
+
+The production web assets are written to `ionic/dist/ionic-modern/browser`.
+The current build succeeds but emits an Angular initial-bundle warning
+(973.84 kB raw against the configured 500 kB warning budget); keep this visible
+when reviewing release performance.
+
+### Android sync and build
+
+After building the web app, synchronize the native project and build a debug
+APK:
+
+```sh
+(cd ionic && npx cap sync android)
+(cd ionic/android && ./gradlew assembleDebug)
+```
+
+The debug APK is written under
+`ionic/android/app/build/outputs/apk/debug/`. Android sync and Capacitor doctor
+have passed, but the Gradle APK build was not verified in this environment
+because Java could not validate the certificate chain while downloading the
+Gradle wrapper distribution. Verify an APK build on a host with a working
+Gradle trust chain and Android SDK before release.
+
+### Direct client dependencies
+
+The direct packages are pinned in [`ionic/package.json`](./ionic/package.json)
+and locked by `ionic/package-lock.json`. Their application integration is
+covered by the client suite:
+
+| Packages | Application use and integration check |
+| --- | --- |
+| `@angular/common`, `@angular/compiler`, `@angular/core`, `@angular/forms`, `@angular/platform-browser`, `@angular/router`, `@ionic/angular` | UI, routing, and forms; exercised by standalone page tests and the production build. |
+| `rxjs`, `tslib` | Provider request flows and runtime helpers; exercised by API provider and page tests. |
+| `chart.js` | Ballot result charts; checked by the chart-controller integration test and results-page data/rendering tests. |
+| `@capacitor/core`, `@capacitor/android`, `@capacitor/cli`, `@capacitor/splash-screen`, `@capacitor/status-bar` | Android shell, sync, and native lifecycle; checked by Capacitor sync/doctor and `PlatformLifecycleService` tests. |
+| `@angular/build`, `@angular/cli`, `@angular/compiler-cli` | Browser build, dev server, and Angular compilation; exercised by the client build and start commands. |
+| `@eslint/js`, `angular-eslint`, `eslint`, `typescript-eslint`, `typescript` | TypeScript and template linting; exercised by `npm run lint` and Angular compilation. |
+| `vitest`, `jsdom` | Unit-test runner and browser-like test environment; exercised by `npm test -- --watch=false`. |

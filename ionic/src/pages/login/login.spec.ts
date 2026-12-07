@@ -1,144 +1,114 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule } from 'ionic-angular';
-import { MyApp } from '../../app/app.component';
-import { LoginPage } from '../login/login';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { SignUpPage } from '../sign-up/sign-up';
-import { NavMock, AuthServiceMock, LoadingControllerMock } from '../../mocks';
-import { IonicStorageModule } from '@ionic/storage';
-import { Storage } from '@ionic/storage';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '../../providers/auth-service/auth-service';
+import { LoginPage } from './login';
 
-let comp: LoginPage;
-let fixture: ComponentFixture<LoginPage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page:Login Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [MyApp, LoginPage],
-            providers: [
-                {provide:AuthServiceProvider,useClass:AuthServiceMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(MyApp),
-                IonicStorageModule.forRoot()
-            ]
-        }).compileComponents();
+describe('LoginPage', () => {
+  const auth = { login: vi.fn() };
+
+  beforeEach(async () => {
+    auth.login.mockReset();
+    auth.login.mockReturnValue(of({
+      username: 'ada',
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+      type: 2,
+      organizationID: 8,
+      accepted: 1,
+      accessToken: 'opaque-token',
     }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(LoginPage);
-        comp    = fixture.componentInstance;
-    });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
- 
-    it('Login page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
 
-    it('should show the logo', () => {
-        fixture.detectChanges();
-        const img: HTMLImageElement = fixture.debugElement.query(By.css('img')).nativeElement;
-        expect(img).toBeTruthy;
-    });
+    await TestBed.configureTestingModule({
+      imports: [LoginPage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+      ],
+    }).compileComponents();
+  });
 
-    xit("should show the login button",()=>{
-        fixture.detectChanges();
-        const de = fixture.debugElement.query(By.css('.submit-btn')).nativeElement;
-        expect(de.textContent).toContain('Login');
-    });
-    
-    //services check
-    xdescribe("Login Function test",()=>{
-        xit("navigate to the correct page",()=>{
-            let loginFunc=fixture.debugElement.injector.get(LoginPage);
-            expect(loginFunc.login()).toBeTruthy;
-        });
-    });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
 
-    //navigation testing
-    it('Should go to SignUp Page', () => {
-        let navCtrl = fixture.debugElement.injector.get(NavController);
-        spyOn(navCtrl, 'push');
-        fixture.detectChanges();
-        de = fixture.debugElement.query(By.css('.register-btn'));
-        de.triggerEventHandler('click', null);
-        expect(navCtrl.push).toHaveBeenCalledWith('SignUpPage');
-    }); 
+  it('does not call login when required credentials are invalid', () => {
+    const page = TestBed.createComponent(LoginPage).componentInstance;
 
-    it('Should go to ForgetPassword Page', () => {
-        let navCtrl = fixture.debugElement.injector.get(NavController);
-        spyOn(navCtrl, 'push');
-        fixture.detectChanges();
-        de = fixture.debugElement.query(By.css('.forgetpassword-btn'));
-        de.triggerEventHandler('click', null);
-        expect(navCtrl.push).toHaveBeenCalledWith('ForgetpasswordPage');
-    });  
+    page.submit();
 
-    it('Should go to Contacts Page', () => {
-        let navCtrl = fixture.debugElement.injector.get(NavController);
-        spyOn(navCtrl, 'push');
-        fixture.detectChanges();
-        de = fixture.debugElement.query(By.css('.contactUs-btn'));
-        de.triggerEventHandler('click', null);
-        expect(navCtrl.push).toHaveBeenCalledWith('ContactUsPage');
-    });
-    
-    //loading method
-    it("Loading Function test", function(){
-        let loading = fixture.debugElement.injector.get(LoadingController);
-        spyOn(loading, 'create');
-        fixture.detectChanges();
+    expect(auth.login).not.toHaveBeenCalled();
+    expect(page.isLoading).toBe(false);
+  });
 
-        de = fixture.debugElement.query(By.css('.submit-btn'));
-        de.triggerEventHandler('click', null);
-        expect(loading.create({content: 'Please wait...',dismissOnPageChange: true})).toBeTruthy;
-    });
-    //Show Error Method
-    it("Show Error Function test", function(){
-        let alert= fixture.debugElement.injector.get(AlertController);
-        spyOn(alert, 'create');
-        fixture.detectChanges();
-        
-        expect(alert.create({title: 'title',subTitle: "sub-title",buttons: ['OK']})).toBeTruthy;
-    });
-    //get user details from storage
-    it("Get user details from storage", function(){
-        let storage= fixture.debugElement.injector.get(Storage);
-        spyOn(storage, 'get');
-        fixture.detectChanges();
+  it('routes managers after successful login without persisting credentials', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const page = TestBed.createComponent(LoginPage).componentInstance;
+    page.form.setValue({ username: 'ada', password: 'secret' });
 
-        expect(storage.get("username")).toBeTruthy;
-        expect(storage.get("password")).toBeTruthy;
+    page.submit();
 
-    });
-    //set user details from storage
-    it("Set user details from storage", function(){
-        let storage= fixture.debugElement.injector.get(Storage);
-        spyOn(storage, 'set');
-        fixture.detectChanges();
-        expect(storage.set("username","test1")).toBeTruthy;
-        expect(storage.set("password","123123")).toBeTruthy;
+    expect(auth.login).toHaveBeenCalledWith({ username: 'ada', password: 'secret' });
+    expect(navigate).toHaveBeenCalledWith('/menubar');
+    expect(page.isLoading).toBe(false);
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
+  });
 
-    });
+  it('routes employee and administrator accounts to their own home pages', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const page = TestBed.createComponent(LoginPage).componentInstance;
+    page.form.setValue({ username: 'ada', password: 'secret' });
+
+    auth.login.mockReturnValueOnce(of({
+      username: 'ada',
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.test',
+      type: 1,
+      organizationID: 8,
+      accepted: 1,
+      accessToken: 'employee-token',
+    }));
+    page.submit();
+    expect(navigate).toHaveBeenLastCalledWith('/employee-home');
+
+    page.form.controls.password.setValue('secret');
+    auth.login.mockReturnValueOnce(of({
+      username: 'admin',
+      firstname: 'Admin',
+      lastname: 'User',
+      email: 'admin@example.test',
+      type: 3,
+      organizationID: null,
+      accepted: 1,
+      accessToken: 'admin-token',
+    }));
+    page.submit();
+    expect(navigate).toHaveBeenLastCalledWith('/admin');
+  });
+
+  it('shows rejected-login and network errors and clears loading state', () => {
+    const page = TestBed.createComponent(LoginPage).componentInstance;
+    page.form.setValue({ username: 'ada', password: 'wrong' });
+    auth.login.mockReturnValueOnce(of('-2'));
+
+    page.submit();
+
+    expect(page.errorMessage).toContain('credentials');
+    expect(page.isLoading).toBe(false);
+
+    auth.login.mockReturnValueOnce(throwError(() => new Error('offline')));
+    page.submit();
+
+    expect(page.errorMessage).toContain('connect');
+    expect(page.isLoading).toBe(false);
+  });
 });

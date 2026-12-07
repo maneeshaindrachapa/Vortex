@@ -1,32 +1,43 @@
 <ion-header>
-  <ion-navbar color="dark">
+  <ion-toolbar color="dark">
     <ion-title>Admin</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="logout()" id='logout'>
-        <ion-icon name="log-out"></ion-icon>
-      </button>
-      <button ion-button (click)="editProfile()" id='editprofile'>
-        <ion-icon name="contact"></ion-icon>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
+    <ion-button slot="end" fill="clear" (click)="editProfile()" id="editprofile">Edit Profile</ion-button>
+    <ion-button slot="end" fill="clear" (click)="logout()" [disabled]="isLoggingOut">Log Out</ion-button>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class='content-contact'>
-  <!-- added a refresher to refresh page-->
-  <ion-refresher (ionRefresh)="doRefresh($event)" class="ion-refresh">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="" refreshingSpinner="circles" refreshingText="Refreshing...">
-    </ion-refresher-content>
-  </ion-refresher>
+<ion-content class="ion-padding">
+  <main>
+    <h1>Organizations, Wanting to Register</h1>
+    <ion-button fill="outline" (click)="loadOrganizations()" [disabled]="isLoading">Refresh</ion-button>
+    @if (isLoading) {
+      <p role="status"><ion-spinner name="crescent"></ion-spinner> Loading organizations...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p role="status" aria-live="polite">{{ successMessage }}</p>
+    }
 
-  <h2>Organizations,wants to Register</h2>
-  <ion-item *ngFor="let organization of organizations" class="ion-item">
-    <ion-buttons start>
-      <button ion-button icon-left clear small (click)="acceptOrganization(organization.organizationID)" class='check'>
-        <ion-icon name="checkmark"></ion-icon>
-        <span class="span-class">{{organization.organizationName}} |&nbsp; {{organization.organizationAddress}}</span>
-      </button>
-    </ion-buttons>
-  </ion-item>
-  <h4 *ngIf="!isOrganization">There are no Organizations to Register</h4>
+    <ion-list>
+      @for (organization of organizations; track organization.organizationID) {
+        <ion-item>
+          <div>
+            <strong>{{ organization.organizationName }}</strong>
+            <p>{{ organization.organizationRegNo }} · {{ organization.organizationAddress }}</p>
+          </div>
+          <ion-button
+            slot="end"
+            (click)="acceptOrganization(organization.organizationID)"
+            [disabled]="isLoading || acceptingOrganizationId !== null">
+            {{ acceptingOrganizationId === organization.organizationID ? 'Accepting...' : 'Accept' }}
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+    @if (!isLoading && !errorMessage && organizations.length === 0) {
+      <p>There are no organizations to register.</p>
+    }
+  </main>
 </ion-content>

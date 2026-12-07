@@ -1,96 +1,203 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, AlertController, LoadingController, Loading } from 'ionic-angular';
-import { BallotServiceProvider } from '../../providers/ballot-service/ballot-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Location } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonRadio,
+  IonRadioGroup,
+  IonText,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { finalize } from 'rxjs';
+import { Ballot, VotingOption } from '../../providers/api-types';
+import { AuthService } from '../../providers/auth-service/auth-service';
+import { BallotService } from '../../providers/ballot-service/ballot-service';
 
-@IonicPage()
 @Component({
-  selector: 'page-voting',
-  templateUrl: 'voting.html',
+  imports: [
+    ReactiveFormsModule,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonRadio,
+    IonRadioGroup,
+    IonText,
+    IonTitle,
+    IonToolbar,
+  ],
+  selector: 'app-voting-page',
+  standalone: true,
+  styleUrl: './voting.scss',
+  templateUrl: './voting.html',
 })
-export class VotingPage {
-  vote: Number = -1;
-  votingBallotID: Number;
-  votingOptions: votingOption[] = [];
-  loading: Loading;
-  constructor(public nav: NavController, private ballotSer: BallotServiceProvider, private alertCtrl: AlertController, private loadingCtrl: LoadingController) {
-    this.votingBallotID = this.ballotSer.getvotingballotid();
-    this.getVotingOptions();
+export class VotingPage implements OnInit {
+  private readonly alerts = inject(AlertController);
+  private readonly auth = inject(AuthService);
+  private readonly ballotApi = inject(BallotService);
+  private readonly location = inject(Location);
+  private ballotId: number | null = null;
+  private ballot: Ballot | null = null;
+
+  readonly voteForm = new FormGroup({
+    votingOptionId: new FormControl<number | string | null>(null, Validators.required),
+  });
+  errorMessage = '';
+  isLoading = false;
+  isSubmitting = false;
+  successMessage = '';
+  votingOptions: VotingOption[] = [];
+
+  ngOnInit(): void {
+    this.ballotId = this.stateId(this.location.getState());
+    this.loadBallot();
   }
 
-  help(){
-    let alert=this.alertCtrl.create({
-      title:"Help - Voting",
-      subTitle:'To vote using Vortex, Select the voting option you want to vote and click vote,you can change your vote before the time period ends. when you change the vote it will remove the vote you did earlier and save your new vote.',
-      buttons:[{
-        text:"OK",
-        role: 'cancel',
-        handler: data => {
-          console.log('Cancel clicked');
-        }
-      }]
-    });
-    alert.present();
-  }
-  //get all voting options for a perticular voting ballot
-  getVotingOptions() {
-    this.ballotSer.getvotingOptions(this.votingBallotID).subscribe(options => {
-      for (let i in options) {
-        this.votingOptions.push(options[i]);
-        console.log(this.votingOptions);
-      }
-    },
-      error => {
-        console.log(error);
-      });
-  }
-
-  //vote record
-  makeVote() {
-    this.showLoading();
-    if (this.vote == -1) {
-      this.showError("Please Select a Option to Vote");
-    } else {
-      console.log(this.vote);
-      this.ballotSer.employeeAddVote(this.vote).subscribe(success => {
-        this.showSuccess("Your Vote Added, Thank You !");
-      },
-        error => {
-          this.showError("Error");
-        });
+  loadBallot(): void {
+    if (this.ballotId === null) {
+      this.errorMessage = 'A valid ballot is required to vote.';
+      return;
     }
+    const username = this.auth.getUser();
+    if (username === null) {
+      this.errorMessage = 'Sign in again to vote.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.auth.getEmployeeVotingBallots(username).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (ballots) => {
+        const ballot = ballots.find((candidate) => Number(candidate.votingBallotID) === this.ballotId);
+        if (ballot === undefined) {
+          this.errorMessage = 'You are not authorized to vote on this ballot.';
+          return;
+        }
+        if (!this.isOpen(ballot)) {
+          this.errorMessage = this.hasStarted(ballot)
+            ? 'This ballot is closed and no longer accepting votes.'
+            : 'This ballot is not yet open for voting.';
+          return;
+        }
+
+        this.ballot = ballot;
+        this.loadOptions();
+      },
+      error: (error: unknown) => {
+        this.errorMessage = error instanceof HttpErrorResponse && error.status === 403
+          ? 'You are not authorized to vote on this ballot.'
+          : 'Unable to load this ballot. Please try again.';
+      },
+    });
   }
 
-  showLoading() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Please wait...',
-      dismissOnPageChange: true
+  submitVote(): void {
+    if (this.isSubmitting || this.isLoading) {
+      return;
+    }
+    if (this.ballotId === null || this.ballot === null || !this.isOpen(this.ballot)) {
+      this.errorMessage = 'This ballot is no longer accepting votes.';
+      return;
+    }
+
+    const selected = this.voteForm.controls.votingOptionId.value;
+    const option = this.votingOptions.find((candidate) => String(candidate.votingoptionID) === String(selected));
+    if (this.voteForm.invalid || option === undefined) {
+      this.voteForm.markAllAsTouched();
+      this.errorMessage = 'Select a valid option before voting.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.isSubmitting = true;
+    this.ballotApi.employeeAddVote(this.ballotId, Number(option.votingoptionID)).pipe(
+      finalize(() => {
+        this.isSubmitting = false;
+      }),
+    ).subscribe({
+      next: (saved) => {
+        if (!saved) {
+          this.errorMessage = 'Your vote could not be saved. Please try again.';
+          return;
+        }
+
+        this.successMessage = 'Your vote was saved. You may replace it until the ballot closes.';
+      },
+      error: (error: unknown) => {
+        this.errorMessage = error instanceof HttpErrorResponse && error.status === 403
+          ? 'You are not authorized to vote on this ballot.'
+          : 'Unable to save your vote. Please try again.';
+      },
     });
-    this.loading.present();
   }
 
-  //show toast
-  showError(text) {
-    this.loading.dismiss();
-    let alert = this.alertCtrl.create({
-      title: 'Failed',
-      subTitle: text,
-      buttons: ['OK']
+  async help(): Promise<void> {
+    const alert = await this.alerts.create({
+      header: 'Help - Voting',
+      message: 'Select an option and submit your vote. You may replace your vote until this ballot closes.',
+      buttons: ['OK'],
     });
-    alert.present();
+    await alert.present();
   }
-  showSuccess(text) {
-    this.loading.dismiss();
-    let alert = this.alertCtrl.create({
-      title: 'Successful',
-      subTitle: text,
-      buttons: ['OK']
-    });
-    alert.present();
-  }
-}
 
-interface votingOption {
-  votingballotID: Number,
-  votingoptionID: Number,
-  votingoptionName: string
+  private loadOptions(): void {
+    if (this.ballotId === null) {
+      return;
+    }
+    this.isLoading = true;
+    this.ballotApi.getVotingOptions(this.ballotId).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (options) => {
+        this.votingOptions = options;
+        if (options.length === 0) {
+          this.errorMessage = 'No voting options are available for this ballot.';
+        }
+      },
+      error: (error: unknown) => {
+        this.errorMessage = error instanceof HttpErrorResponse && error.status === 403
+          ? 'You are not authorized to view this ballot.'
+          : 'Unable to load voting options. Please retry.';
+      },
+    });
+  }
+
+  private stateId(state: unknown): number | null {
+    if (typeof state !== 'object' || state === null || !('ballotId' in state)) {
+      return null;
+    }
+    const value = state.ballotId;
+    if (typeof value !== 'number' && typeof value !== 'string') {
+      return null;
+    }
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  }
+
+  private isOpen(ballot: Ballot): boolean {
+    const start = Date.parse(`${ballot.startDate}T${ballot.startTime}Z`);
+    const end = Date.parse(`${ballot.endDate}T${ballot.endTime}Z`);
+    const now = Date.now();
+    return Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end;
+  }
+
+  private hasStarted(ballot: Ballot): boolean {
+    const start = Date.parse(`${ballot.startDate}T${ballot.startTime}Z`);
+    return Number.isFinite(start) && start <= Date.now();
+  }
 }

@@ -1,8 +1,7 @@
 {
-  "name": "Vortex",
-  "app_id": "",
-  "type": "ionic-angular",
+  "name": "vortex",
+  "type": "angular",
   "integrations": {
-    "cordova": {}
+    "capacitor": {}
   }
 }

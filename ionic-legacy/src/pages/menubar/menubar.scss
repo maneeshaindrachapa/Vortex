@@ -1,0 +1,26 @@
+page-menubar {
+    ion-icon{
+        padding-right:5%;
+        color: #FFF;
+    }
+    
+    .content-color{
+        background-image:url("../assets/imgs/blurrybackground.jpg");
+        background-repeat: none;
+        background-size: cover;
+        color:#fff;
+        .button{
+            background-color: rgba(0,0,0,0.2);
+            color: #fff;
+        }
+        .requests{
+            padding:4px;
+            font-size: 0.65em;
+            vertical-align: middle !important;
+            background-color: rgba(0,0,0,0.5);
+            border:solid 1px #fff;
+            border-radius: 25%;
+            float: right;
+        }
+    }
+}

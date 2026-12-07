@@ -1,59 +1,70 @@
 <ion-header>
-  <ion-navbar color="dark">
-    <ion-title>
-      Vortex | Home
-    </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="logout()" id='logout'>
-        <ion-icon name="log-out"></ion-icon>
-      </button>
-      <button ion-button (click)="editProfile()" id='editProfile'>
-        <ion-icon name="contact"></ion-icon>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-title>Vortex | Home</ion-title>
+    <ion-button slot="end" fill="clear" (click)="editProfile()">Edit Profile</ion-button>
+    <ion-button slot="end" fill="clear" (click)="logout()" [disabled]="isLoggingOut">Log Out</ion-button>
+  </ion-toolbar>
 </ion-header>
 
+<ion-content class="ion-padding">
+  <main>
+    <ion-searchbar
+      aria-label="Search voting ballots"
+      (ionInput)="search($event.detail.value ?? '')"></ion-searchbar>
 
-<ion-content>
-  <ion-searchbar (ionInput)="getVotingBallotDetails($event)"></ion-searchbar>
+    @if (isLoading) {
+      <p role="status"><ion-spinner name="crescent"></ion-spinner> Loading voting ballots...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p role="status" aria-live="polite">{{ successMessage }}</p>
+    }
 
-   <!-- added a refresher to refresh page-->
-   <ion-refresher (ionRefresh)="doRefresh($event)" class="ion-refresh">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="Pull to refresh" refreshingSpinner="circles" refreshingText="Refreshing...">
-    </ion-refresher-content>
-  </ion-refresher>
+    <ion-list>
+      @for (ballot of items; track ballot.votingBallotID) {
+        <ion-item>
+          <ion-card>
+            @if (ballot.image) {
+              <ion-img [src]="ballot.image" [alt]="ballot.votingBallotName"></ion-img>
+            }
+            <ion-card-header>
+              <ion-card-title>{{ ballot.votingBallotName }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ ballot.votingBallotDescription }}</p>
+              <p><strong>Starts:</strong> {{ ballot.startDate }} {{ ballot.startTime }}</p>
+              <p><strong>Ends:</strong> {{ ballot.endDate }} {{ ballot.endTime }}</p>
+              @if (ballot.vote) {
+                <ion-button fill="clear" (click)="vote(ballot.votingBallotID)">Vote</ion-button>
+              }
+              @if (ballot.viewResults) {
+                <ion-button fill="clear" (click)="sendKeys(ballot.votingBallotID)">View Results</ion-button>
+              }
+            </ion-card-content>
+          </ion-card>
+        </ion-item>
+      }
+    </ion-list>
 
-  <ion-list class="ion-item">
-    <ion-item *ngFor="let item of items" class="ion-item">
-      <ion-card class="ion-card">
-        <img src="{{item.image}}" />
-        <ion-card-content>
-          <ion-card-title class="ion-card-title">
-            {{item.votingballotName}}
-          </ion-card-title>
-          <p class="ion-card-paragraph" style="white-space:pre-line;">
-            {{item.votingballotDescription}}
-          </p>
-          <br>
-
-          <strong>Starting Time:</strong>&nbsp;
-          <span class="ion-card-details">{{item.startDate}} | {{item.startTime}}</span>
-          <br>
-          <strong>Ending Time&nbsp;&nbsp;:</strong>&nbsp;
-          <span class="ion-card-details">{{item.endDate}} | {{item.endTime}}</span>
-          <br>
-
-          <button ion-button icon-left clear small class="result-button" *ngIf="item.viewResults" (click)="sendKeys(item.votingballotID)">
-            <ion-icon name="analytics" class="ionicons"></ion-icon>&nbsp;
-            <span class="ion-card-details">View Results</span>
-          </button>
-          <button ion-button icon-left clear small class="vote-button" (click)="vote(item.votingballotID)" *ngIf="item.vote">
-            <ion-icon name="trending-up" class="ionicons"></ion-icon>&nbsp;
-            <span class="ionc-card-details">Vote</span>
-          </button>
-        </ion-card-content>
-      </ion-card>
-    </ion-item>
-  </ion-list>
+    @if (resultBallotId !== null) {
+      <form [formGroup]="securityForm" (ngSubmit)="verifyResults()">
+        <h2>Enter the security keys sent to your email</h2>
+        <ion-item>
+          <ion-input label="Public Security Key" label-placement="stacked" type="password" formControlName="publicSecurityKey"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Private Security Key" label-placement="stacked" type="password" formControlName="privateSecurityKey"></ion-input>
+        </ion-item>
+        <ion-button expand="block" type="submit" [disabled]="isLoading">
+          @if (isLoading) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <span>Verify Keys</span>
+          }
+        </ion-button>
+      </form>
+    }
+  </main>
 </ion-content>

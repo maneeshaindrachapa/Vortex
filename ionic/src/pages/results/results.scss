@@ -1,12 +1,7 @@
-page-results {
-    .scroll-content {
-        background-color: map-get($colors, light);
-    }
+ion-card-content {
+  height: 18rem;
+}
 
-    ion-card-header {
-        font-weight: bold;
-    }
-    ion-title{
-        color: #fff;
-    }
+ion-text p {
+  margin: 0.5rem 1rem;
 }

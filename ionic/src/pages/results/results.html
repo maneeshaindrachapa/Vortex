@@ -1,36 +1,33 @@
 <ion-header>
-  <ion-navbar color="dark">
-    <ion-title>
-       Results
-    </ion-title>
-  </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-title>Results</ion-title>
+  </ion-toolbar>
 </ion-header>
- 
-<ion-content>
-  <ion-card>
-    <ion-card-header>
-      Bar Chart
-    </ion-card-header>
-    <ion-card-content>
-      <canvas #barCanvas></canvas>
-    </ion-card-content>
-  </ion-card>
 
-  <ion-card>
-    <ion-card-header>
-      Doughnut Chart
-    </ion-card-header>
-    <ion-card-content>
-      <canvas #doughnutCanvas></canvas>
-    </ion-card-content>
-  </ion-card>
+<ion-content class="ion-padding">
+  @if (isLoading) {
+    <p role="status">Loading results...</p>
+  }
+  @if (errorMessage) {
+    <ion-text color="danger"><p role="alert">{{ errorMessage }}</p></ion-text>
+    <ion-button type="button" (click)="loadResults()">Retry</ion-button>
+  }
+  @if (isEmpty && !errorMessage) {
+    <ion-text><p>No results are available for this ballot.</p></ion-text>
+  }
 
-  <ion-card>
-    <ion-card-header>
-      Pie Chart
-    </ion-card-header>
-    <ion-card-content>
-      <canvas #pieCanvas></canvas>
-    </ion-card-content>
-  </ion-card>
+  <div [hidden]="isLoading || isEmpty || errorMessage !== ''">
+    <ion-card>
+      <ion-card-header>Bar Chart</ion-card-header>
+      <ion-card-content><canvas #barCanvas aria-label="Bar chart of votes"></canvas></ion-card-content>
+    </ion-card>
+    <ion-card>
+      <ion-card-header>Doughnut Chart</ion-card-header>
+      <ion-card-content><canvas #doughnutCanvas aria-label="Doughnut chart of votes"></canvas></ion-card-content>
+    </ion-card>
+    <ion-card>
+      <ion-card-header>Pie Chart</ion-card-header>
+      <ion-card-content><canvas #pieCanvas aria-label="Pie chart of votes"></canvas></ion-card-content>
+    </ion-card>
+  </div>
 </ion-content>

@@ -1,16 +1,29 @@
 <ion-header>
-    <ion-navbar color="dark">
-        <ion-title>User Requests</ion-title>
-    </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-title>User Requests</ion-title>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class='confirmuser-contact' padding>
-    <ion-item *ngFor="let user of users" class="ion-item">
-        <ion-buttons start>
-            <button ion-button icon-left clear small (click)="acceptUser(user.username)">
-                <ion-icon name="checkmark"></ion-icon>
-                <span class="span-class">{{user.firstname}} &nbsp; {{user.lastname}}</span>
-            </button>
-        </ion-buttons>
+<ion-content class="ion-padding">
+  @if (isLoading) {
+    <p role="status">Loading user requests...</p>
+  }
+  @if (errorMessage) {
+    <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p role="status" aria-live="polite">{{ successMessage }}</p>
+  }
+
+  @for (user of users; track user.username) {
+    <ion-item>
+      <span>{{ user.firstname }} {{ user.lastname }}</span>
+      <ion-button slot="end" (click)="acceptUser(user.username)" [disabled]="acceptingUsername !== null">
+        {{ acceptingUsername === user.username ? 'Accepting...' : 'Accept' }}
+      </ion-button>
     </ion-item>
+  }
+  @if (!isLoading && !errorMessage && users.length === 0) {
+    <p>No pending user requests.</p>
+  }
 </ion-content>

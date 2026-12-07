@@ -1,23 +1,17 @@
-import { Component } from '@angular/core';
-import { Platform } from 'ionic-angular';
-import { StatusBar } from '@ionic-native/status-bar';
-import { SplashScreen } from '@ionic-native/splash-screen';
+import { Component, inject, OnInit } from '@angular/core';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { PlatformLifecycleService } from './platform-lifecycle.service';
 
-import { LoginPage } from '../pages/login/login';
 @Component({
-  templateUrl: 'app.html'
+  imports: [IonApp, IonRouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.component.scss',
+  templateUrl: './app.component.html',
 })
-export class MyApp {
-  //setting root page to login
-  rootPage:any = 'LoginPage';
+export class AppComponent implements OnInit {
+  private readonly platformLifecycle = inject(PlatformLifecycleService);
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
-    platform.ready().then(() => {
-      // Okay, so the platform is ready and our plugins are available.
-      // Here you can do any higher level native things you might need.
-      statusBar.styleDefault();
-      splashScreen.hide();
-    });
+  ngOnInit(): void {
+    void this.platformLifecycle.initialize();
   }
 }
-

@@ -1,0 +1,44 @@
+page-manager-home {
+    .ion-content{
+        background-image:url("../assets/imgs/blurrybackground.jpg");
+        background-repeat: none;
+        background-size: cover;
+    }
+    .ion-card-title{
+        font-size: 1.2em;
+        text-align: left;
+        padding-bottom: 2%;
+        margin-bottom: none;
+    } 
+    .ion-card-paragraph{
+        font-size: 0.9em;
+        text-align: left;
+        line-height: 1.0em;
+    }
+    .ion-card-details{
+        font-size: 1.0em;
+    }
+    .result-button{
+        margin-top:5%;
+        padding-left:0px;
+        float: left;
+        margin-bottom: 5%;
+    }
+    .adduser-button,.delete-button{
+        margin-top:5%;
+        margin-bottom: 5%;
+    }
+    .ionicons{
+        color:rgba(74,153,184,1);
+    }
+    .ion-refresh{
+        color:#fff;
+    }
+    h2{
+        font-size: 1em;
+        margin-left: 5%;
+        margin-right: 5%;
+        color: #000;
+    }
+
+}   

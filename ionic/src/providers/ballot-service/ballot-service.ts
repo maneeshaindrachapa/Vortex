@@ -1,68 +1,93 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
+import { ApiStatus, BallotDetails, VotingOption } from '../api-types';
+import { AuthService } from '../auth-service/auth-service';
 
-//adding http module and rxjs module
-import { Http } from "@angular/http";
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/operator/map';
+@Injectable({ providedIn: 'root' })
+export class BallotService {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
-
-@Injectable()
-export class BallotServiceProvider {
-  username: string;
-  votingBallotID: Number;
-  constructor(public http: Http) {
-  }
-  //get user
-  getUser() {
-    return this.username;
-  }
-  //set user
-  setUser(username) {
-    this.username = username;
-  }
-  //set voting ballot id
-  setvotingballotid(votingballotid) {
-    this.votingBallotID = votingballotid;
-  }
-  //get voting ballot id
-  getvotingballotid() {
-    return this.votingBallotID;
+  getVotingOptions(votingBallotId: number): Observable<VotingOption[]> {
+    return this.http.post<VotingOption[]>(
+      apiUrl('EmployeeVotings/getVotingOptions.php'),
+      { votingballotID: votingBallotId },
+    );
   }
 
-  //get voting options
-  public getvotingOptions(votingBallotID) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/EmployeeVotings/getVotingOptions.php", JSON.stringify({ "votingballotID": votingBallotID })).map(res => res.json());
-  }
-  //get results
-  public getResults(votingBallotID,votingOptionIDs){
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/EmployeeVotings/getResults.php", JSON.stringify({ "votingballotID": votingBallotID,"votingoptionIDs":votingOptionIDs })).map(res => res.json());
+  getResults(votingBallotId: number, votingOptionIds: number[]): Observable<number[]> {
+    return this.http.post<number[]>(
+      apiUrl('EmployeeVotings/getResults.php'),
+      {
+        votingballotID: votingBallotId,
+        votingoptionIDs: votingOptionIds.map((votingoptionID) => ({ votingoptionID })),
+      },
+    );
   }
 
-  //add voting
-  public employeeAddVote(vote) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/EmployeeVotings/AddEmployeeVote.php", JSON.stringify({ "votingballotID": this.votingBallotID, "username": this.username, "votingoptionID": vote })).map(res => res.json());
+  employeeAddVote(votingBallotId: number, votingOptionId: number): Observable<boolean> {
+    return this.http.post<boolean>(
+      apiUrl('EmployeeVotings/AddEmployeeVote.php'),
+      {
+        votingBallotID: votingBallotId,
+        username: this.requireUser(),
+        votingoptionID: votingOptionId,
+      },
+    );
   }
-  //make a voting ballot
-  public createVotingBallot(ballotDetails, noOfOptions, ballotOptionsContainer) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/createBallot.php", JSON.stringify({
-      "username": this.username,
-      "ballotName": ballotDetails.ballotName,
-      "ballotDescription": ballotDetails.ballotDescription,
-      "startDate": ballotDetails.startDate,
-      "startTime": ballotDetails.startTime,
-      "holdingHours": ballotDetails.holdingHours,
-      "url": ballotDetails.url,
-      "noOfOptions": noOfOptions,
-      "ballotOptionsContainer": ballotOptionsContainer
-    })).map(res => res.json());
+
+  createVotingBallot(
+    ballotDetails: BallotDetails,
+    noOfOptions: number,
+    ballotOptionsContainer: string[],
+  ): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('createBallot.php'), {
+      username: this.requireUser(),
+      ballotName: ballotDetails.ballotName,
+      ballotDescription: ballotDetails.ballotDescription,
+      startDate: ballotDetails.startDate,
+      startTime: ballotDetails.startTime,
+      holdingHours: ballotDetails.holdingHours,
+      url: ballotDetails.url,
+      noOfOptions,
+      ballotOptionsContainer,
+    });
   }
-  public checkSecurity(votingballotid,publicsecuritykey,privatesecuritykey,username){
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/checkSec.php",JSON.stringify({"votingballotID":votingballotid,"publicSecurityKey":publicsecuritykey,"privateSecurityKey":privatesecuritykey,"username":username})).map(res=>res.json());
+
+  checkSecurity(
+    votingBallotId: number,
+    publicSecurityKey: string,
+    privateSecurityKey: string,
+  ): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('checkSec.php'), {
+      votingballotID: votingBallotId,
+      publicSecurityKey,
+      privateSecurityKey,
+      username: this.requireUser(),
+    });
   }
-  public sendMail(votingballotid,username){
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/sendMail.php",JSON.stringify({"votingballotID":votingballotid,"username":username})).map(res=>res.json());
+
+  sendMail(votingBallotId: number): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(apiUrl('sendMail.php'), {
+      votingBallotID: votingBallotId,
+      username: this.requireUser(),
+    });
   }
-  public removeBallot(votingballotid){
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/removeBallot.php",JSON.stringify({"votingballotID":votingballotid})).map(res=>res.json());
+
+  removeBallot(votingBallotId: number): Observable<boolean> {
+    return this.http.post<boolean>(apiUrl('removeBallot.php'), {
+      votingBallotID: votingBallotId,
+    });
+  }
+
+  private requireUser(): string {
+    const username = this.auth.getUser();
+    if (username === null) {
+      throw new Error('No authenticated user');
+    }
+
+    return username;
   }
 }

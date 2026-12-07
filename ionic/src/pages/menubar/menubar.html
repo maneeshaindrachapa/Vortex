@@ -1,25 +1,28 @@
-<ion-menu [content]="content" swipeEnabled=false (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
+<ion-menu content-id="manager-content" side="start" (ionDidOpen)="menuOpened()" (ionDidClose)="menuClosed()">
   <ion-header>
-    <ion-toolbar>
-      <ion-title class="title-color">Vortex</ion-title>
+    <ion-toolbar color="dark">
+      <ion-title>Vortex</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <ion-content class="content-color">
+  <ion-content>
     <ion-list>
-      <button ion-item (click)="openPage('CreateVotingBallotPage')" class="button">
-        <ion-icon name="pulse"></ion-icon>Create Voting Ballot
-      </button>
-      <button ion-item (click)="openPage('EditProfilePage')" class="button">
-        <ion-icon name="contact"></ion-icon>Edit Profile
-      </button>
-      <button ion-item (click)="openPage('ConfirmUserPage')" class="button">
-        <ion-icon name="people"></ion-icon>User Requests
-        <span class="requests">{{requests}}</span>
-      </button>
+      <ion-item button (click)="openPage('create-voting-ballot')">Create Voting Ballot</ion-item>
+      <ion-item button (click)="openPage('edit-profile')">Edit Profile</ion-item>
+      <ion-item button (click)="openPage('confirm-user')">
+        User Requests
+        <span slot="end">{{ requests }}</span>
+      </ion-item>
     </ion-list>
+    @if (isLoading) {
+      <p role="status">Refreshing user requests...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
   </ion-content>
 </ion-menu>
 
-<!-- main navigation -->
-<ion-nav [root]="rootPage" #content swipeBackEnabled="false"></ion-nav>
+<div class="ion-page" id="manager-content">
+  <app-manager-home-page></app-manager-home-page>
+</div>

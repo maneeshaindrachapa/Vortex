@@ -1,72 +1,48 @@
 <ion-header>
-  <ion-navbar color="dark">
-    <ion-title>
-      Vortex | Edit Profile
-    </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="logout()">
-        <ion-icon name="log-out"></ion-icon>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-title>Vortex | Edit Profile</ion-title>
+    <ion-button slot="end" fill="clear" (click)="logout()" [disabled]="isLoading">Log Out</ion-button>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-content">
-  <form (ngSubmit)="editProfile()" #editForm="ngForm">
-    <ion-row>
-      <ion-col>
-        <ion-list class="edits-list">
+<ion-content class="ion-padding">
+  <main>
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <h1>Edit Profile</h1>
+      <ion-item>
+        <ion-input label="First Name" label-placement="stacked" formControlName="firstname" autocomplete="given-name"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Last Name" label-placement="stacked" formControlName="lastname" autocomplete="family-name"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="E-mail" label-placement="stacked" type="email" formControlName="email" autocomplete="email"></ion-input>
+      </ion-item>
+      <ion-button expand="block" type="submit" [disabled]="isLoading">Edit Profile Details</ion-button>
+    </form>
 
-          <ion-item class="editdetails-list">
-            <ion-label floating>First Name</ion-label>
-            <ion-input type="text" name="firstname" [(ngModel)]="userDetails.firstname" required></ion-input>
-          </ion-item>
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <h2>Change Password</h2>
+      <ion-item>
+        <ion-input label="Current Password" label-placement="stacked" type="password" formControlName="currentPassword" autocomplete="current-password"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="New Password" label-placement="stacked" type="password" formControlName="newPassword" autocomplete="new-password"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Confirm New Password" label-placement="stacked" type="password" formControlName="confirmPassword" autocomplete="new-password"></ion-input>
+      </ion-item>
+      <ion-button expand="block" type="submit" [disabled]="isLoading">Change Password</ion-button>
+    </form>
 
-          <ion-item class="editdetails-list">
-            <ion-label floating>Last Name</ion-label>
-            <ion-input type="text" name="lastname" [(ngModel)]="userDetails.lastname" required></ion-input>
-          </ion-item>
-
-          <ion-item class="editdetails-list">
-            <ion-label floating>E-mail</ion-label>
-            <ion-input type="email" name="email" [(ngModel)]="userDetails.email" required></ion-input>
-          </ion-item>
-        </ion-list>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col class="edit-col">
-        <button ion-button class="submit-btn" full type="submit" [disabled]="!editForm.form.valid">Edit Profile Details</button>
-      </ion-col>
-    </ion-row>
-  </form>
-
-  <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
-    <ion-row>
-      <ion-col>
-        <ion-list class="edits-list">
-
-          <ion-item class="editdetails-list">
-            <ion-label floating>Current Password</ion-label>
-            <ion-input type="password" name="currentpassowrd" [(ngModel)]="passwordDetails.currentPassword" required></ion-input>
-          </ion-item>
-
-          <ion-item class="editdetails-list">
-            <ion-label floating>New Password</ion-label>
-            <ion-input type="password" name="newPassword" [(ngModel)]="passwordDetails.newPassword" required></ion-input>
-          </ion-item>
-
-          <ion-item class="editdetails-list">
-            <ion-label floating>Confirm New Password</ion-label>
-            <ion-input type="password" name="confirmPassword" [(ngModel)]="passwordDetails.confirmPassword" required></ion-input>
-          </ion-item>
-        </ion-list>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col class="edit-col">
-        <button ion-button class="submit-btn" full type="submit" [disabled]="!passwordForm.form.valid">Change Password</button>
-      </ion-col>
-    </ion-row>
-  </form>
+    @if (isLoading) {
+      <p role="status">Please wait...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p role="status" aria-live="polite">{{ successMessage }}</p>
+    }
+  </main>
 </ion-content>

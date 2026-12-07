@@ -1,39 +1,30 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
 
-//adding http module and rxjs module
-import { Http } from "@angular/http";
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/operator/map';
+@Injectable({ providedIn: 'root' })
+export class PasswordRecoveryService {
+  private readonly http = inject(HttpClient);
 
-
-@Injectable()
-export class ForgetPasswordProvider {
-  email: string;
-  constructor(public http: Http) {
-  }
-  //set email
-  public setEmail(email) {
-    this.email = email;
+  sendEmail(email: string): Observable<string> {
+    return this.http.post<string>(
+      apiUrl('forgetpassword/forgetpassword.php'),
+      { email },
+    );
   }
 
-  //getEmail
-  public getEmail() {
-    return this.email;
+  checkCode(email: string, code: string): Observable<string> {
+    return this.http.post<string>(
+      apiUrl('forgetpassword/checkCode.php'),
+      { email, code },
+    );
   }
 
-  //forget password send email
-  public sendEmail(email) {
-    this.setEmail(email);
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/forgetpassword/forgetpassword.php", JSON.stringify({ "email": email })).map(res => res.json());
-  }
-
-  //check code is correct
-  public checkCode(email, code) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/forgetpassword/checkCode.php", JSON.stringify({ "email": email, "code": code })).map(res => res.json());
-  }
-
-  //change password
-  public changePassword(email, password) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/forgetpassword/changePassword.php", JSON.stringify({ "email": email, "password": password })).map(res => res.json());
+  changePassword(email: string, code: string, password: string): Observable<boolean> {
+    return this.http.post<boolean>(
+      apiUrl('forgetpassword/changePassword.php'),
+      { email, code, password },
+    );
   }
 }

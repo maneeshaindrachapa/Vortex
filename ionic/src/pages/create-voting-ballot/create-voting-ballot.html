@@ -1,63 +1,63 @@
 <ion-header>
-  <ion-navbar color="dark">
+  <ion-toolbar color="dark">
     <ion-title>Create Voting Ballot</ion-title>
-  </ion-navbar>
+  </ion-toolbar>
 </ion-header>
 
+<ion-content class="ion-padding">
+  <form [formGroup]="ballotForm" (ngSubmit)="createBallot()">
+    <ion-item>
+      <ion-input label="Ballot name" labelPlacement="stacked" formControlName="ballotName" maxlength="160" required />
+    </ion-item>
+    <ion-item>
+      <ion-input label="Description" labelPlacement="stacked" formControlName="ballotDescription" maxlength="2000" required />
+    </ion-item>
+    <ion-item>
+      <ion-input label="Start date (UTC)" labelPlacement="stacked" type="date" [min]="minStartDate" formControlName="startDate" required />
+    </ion-item>
+    <ion-item>
+      <ion-input label="Start time (UTC)" labelPlacement="stacked" type="time" formControlName="startTime" required />
+    </ion-item>
+    <ion-item>
+      <ion-input label="Holding hours" labelPlacement="stacked" type="number" min="12" step="12" formControlName="holdingHours" required />
+    </ion-item>
+    <ion-item>
+      <ion-input label="Featured image URL" labelPlacement="stacked" type="url" formControlName="url" required />
+    </ion-item>
+    <ion-item>
+      <ion-input
+        label="Number of options"
+        labelPlacement="stacked"
+        type="number"
+        min="1"
+        max="5"
+        step="1"
+        formControlName="noOfOptions"
+        (ionInput)="setOptionCount($event.detail.value)"
+        required
+      />
+    </ion-item>
+    @for (option of optionNames.controls; track $index) {
+      <ion-item>
+        <ion-input
+          [label]="'Option ' + ($index + 1)"
+          labelPlacement="stacked"
+          [formControl]="option"
+          maxlength="160"
+          required
+        />
+      </ion-item>
+    }
 
-<ion-content class="ballot-content" padding>
-  <form (ngSubmit)="createBallot()" #ballotForm="ngForm">
-    <ion-row>
-      <ion-col>
-        <ion-list inset>
+    @if (errorMessage) {
+      <ion-text color="danger"><p role="alert">{{ errorMessage }}</p></ion-text>
+    }
+    @if (successMessage) {
+      <ion-text color="success"><p role="status">{{ successMessage }}</p></ion-text>
+    }
 
-          <ion-item>
-            <ion-input type="text" placeholder="Ballot Name" name="ballotName" [(ngModel)]="ballotDetails.ballotName" required></ion-input>
-          </ion-item>
-
-          <ion-item>
-            <ion-input type="text" placeholder="Ballot Description" name="ballotDescription" [(ngModel)]="ballotDetails.ballotDescription"
-              required></ion-input>
-          </ion-item>
-
-          <ion-item>
-            <ion-datetime type="datetime" placeholder="Starting Date" displayFormat="MM/DD/YYYY" min='{{currentDate}}' name="startDate"
-              [(ngModel)]="ballotDetails.startDate" required></ion-datetime>
-          </ion-item>
-
-          <ion-item>
-            <ion-datetime type="datetime" placeholder="Starting Time" displayFormat="HH:mm:ss" name="startTime" [(ngModel)]="ballotDetails.startTime"
-              required></ion-datetime>
-          </ion-item>
-
-          <ion-item>
-            <ion-input type="number" placeholder="Holding Hours" min="12" step="12" name="holdingHours" [(ngModel)]="ballotDetails.holdingHours"
-              required></ion-input>
-          </ion-item>
-
-          <ion-item>
-            <ion-input type="text" placeholder="Featured Image URL" name="url" [(ngModel)]="ballotDetails.url" required></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-input type="number" min="0" max="5" step="1" placeholder="Number of Options" name="noOfOptions" [(ngModel)]="noOfOptions"
-              (ngModelChange)="onChange($event)" required></ion-input>
-          </ion-item>
-
-          <ion-item *ngFor="let option of ballotOptions;let i=index">
-            <ion-input type="text" placeholder="Option {{i+1}}" name="option{{i+1}}" [(ngModel)]="ballotOptionsContainer[i]" required></ion-input>
-          </ion-item>
-
-        </ion-list>
-      </ion-col>
-    </ion-row>
-
-    <ion-row>
-      <ion-col class="ballot-col">
-        <button ion-button class="submit-btn" full type="submit" [disabled]="!ballotForm.form.valid">Create Ballot</button>
-      </ion-col>
-    </ion-row>
-
+    <ion-button expand="block" type="submit" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Creating…' : 'Create Ballot' }}
+    </ion-button>
   </form>
-
-
 </ion-content>

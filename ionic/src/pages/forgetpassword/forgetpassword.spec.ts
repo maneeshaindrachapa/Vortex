@@ -1,87 +1,66 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule } from 'ionic-angular';
-import { MyApp } from '../../app/app.component';
-import { ForgetpasswordPage } from './forgetpassword';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { ForgetPasswordProvider } from '../../providers/forget-password/forget-password';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { NavMock, LoadingControllerMock, ForgetPasswordMock } from '../../mocks';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { PasswordRecoveryService } from '../../providers/forget-password/forget-password';
+import { ForgetPasswordPage } from './forgetpassword';
 
-let comp: ForgetpasswordPage;
-let fixture: ComponentFixture<ForgetpasswordPage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page: Forgetpassword Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [MyApp, ForgetpasswordPage],
-            providers: [
-                {provide:ForgetPasswordProvider,useClass:ForgetPasswordMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(MyApp)
-            ]
-        }).compileComponents();
-    }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(ForgetpasswordPage);
-        comp    = fixture.componentInstance;
-    });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
+describe('ForgetPasswordPage', () => {
+  const recovery = { sendEmail: vi.fn() };
 
-    it('Forgetpassword page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
+  beforeEach(async () => {
+    recovery.sendEmail.mockReturnValue(of('0'));
 
-    it("SendEmail Function test for a email entered", function(){
-        let forgetPW=fixture.debugElement.injector.get(ForgetpasswordPage);
-        forgetPW.email="test@gmail.com";
-        expect(forgetPW.sendEmail()).toBeTruthy;
-    });
-    it("SendEmail Function test", function(){
-        let forgetPW=fixture.debugElement.injector.get(ForgetpasswordPage);
-        expect(forgetPW.sendEmail()).toBeTruthy;
-    });
+    await TestBed.configureTestingModule({
+      imports: [ForgetPasswordPage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: PasswordRecoveryService, useValue: recovery },
+      ],
+    }).compileComponents();
+  });
 
-    it("setEmail Function test", function(){
-        let forgetPasswordService = fixture.debugElement.injector.get(ForgetPasswordProvider);
-        spyOn(forgetPasswordService, 'setEmail')
-        fixture.detectChanges();
+  afterEach(() => vi.restoreAllMocks());
 
-        expect(forgetPasswordService.setEmail("test@123.com")).toBeTruthy;
-    });
-    //loading method
-    it("Loading Function test", function(){
-        let loading = fixture.debugElement.injector.get(LoadingController);
-        spyOn(loading, 'create');
-        fixture.detectChanges();
+  it('requires a valid email before requesting a recovery code', () => {
+    const page = TestBed.createComponent(ForgetPasswordPage).componentInstance;
 
-        expect(loading.create({content: 'Please wait...',dismissOnPageChange: true})).toBeTruthy;
+    page.sendEmail();
+
+    expect(recovery.sendEmail).not.toHaveBeenCalled();
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('navigates to code verification after a reset email is accepted', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const page = TestBed.createComponent(ForgetPasswordPage).componentInstance;
+    page.form.setValue({ email: 'ada@example.test' });
+
+    page.sendEmail();
+
+    expect(recovery.sendEmail).toHaveBeenCalledWith('ada@example.test');
+    expect(navigate).toHaveBeenCalledWith('/password-change', {
+      state: { email: 'ada@example.test' },
     });
-    //Show Error Method
-    it("Show Error Function test", function(){
-        let alert= fixture.debugElement.injector.get(AlertController);
-        spyOn(alert, 'create');
-        fixture.detectChanges();
-        expect(alert.create({title: 'title',subTitle: "sub-title",buttons: ['OK']})).toBeTruthy;
-    });
+    expect(page.isLoading).toBe(false);
+  });
+
+  it('shows service and network errors and clears the loading state', () => {
+    const page = TestBed.createComponent(ForgetPasswordPage).componentInstance;
+    page.form.setValue({ email: 'ada@example.test' });
+    recovery.sendEmail.mockReturnValueOnce(of('-1'));
+
+    page.sendEmail();
+
+    expect(page.errorMessage).toContain('could not');
+    expect(page.isLoading).toBe(false);
+
+    recovery.sendEmail.mockReturnValueOnce(throwError(() => new Error('offline')));
+    page.sendEmail();
+
+    expect(page.errorMessage).toContain('Unable');
+    expect(page.isLoading).toBe(false);
+  });
 });

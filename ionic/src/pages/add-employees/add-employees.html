@@ -1,27 +1,53 @@
 <ion-header>
-  <ion-navbar color="dark">
-    <ion-title>
-      Add Employees
-    </ion-title>
-  </ion-navbar>
+  <ion-toolbar color="dark">
+    <ion-title>Add Employees</ion-title>
+    <ion-button slot="end" fill="clear" (click)="loadUsers()" [disabled]="isLoading">Refresh</ion-button>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-content">
-  <ion-searchbar (ionInput)="getUserDetails($event)"></ion-searchbar>
-    <ion-item *ngFor="let item of items" class="ion-item">
-      <ion-buttons start>
-        <button ion-button icon-left clear small (click)="addUser(item.username)">
-          <ion-icon name="checkmark"></ion-icon>
-          <span class="span-class">{{item.firstname}} &nbsp; {{item.lastname}}</span>
-        </button>
-      </ion-buttons>
-    </ion-item>
-    <ion-item *ngFor="let user of addedVoters" class="ion-item">
-      <ion-buttons start>
-        <button ion-button icon-left clear small (click)="removeUser(user.username)">
-          <ion-icon name="close"></ion-icon>
-          <span class="span-class">{{user.firstname}} &nbsp; {{user.lastname}}</span>
-        </button>
-      </ion-buttons>
-    </ion-item>
+<ion-content class="ion-padding">
+  <main>
+    <ion-searchbar
+      aria-label="Search employees"
+      (ionInput)="search($event.detail.value ?? '')"></ion-searchbar>
+    @if (isLoading) {
+      <p role="status"><ion-spinner name="crescent"></ion-spinner> Loading voters...</p>
+    }
+    @if (errorMessage) {
+      <p role="alert" aria-live="polite">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p role="status" aria-live="polite">{{ successMessage }}</p>
+    }
+
+    <h2>Available Employees</h2>
+    <ion-list>
+      @for (user of items; track user.username) {
+        <ion-item>
+          <span>{{ user.firstname }} {{ user.lastname }}</span>
+          <ion-button slot="end" (click)="addUser(user.username)" [disabled]="activeAction !== null">
+            {{ activeAction === 'add:' + user.username ? 'Adding...' : 'Add' }}
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+    @if (!isLoading && !errorMessage && users.length === 0) {
+      <p>No available employees to add.</p>
+    }
+
+    <h2>Current Voters</h2>
+    <ion-list>
+      @for (user of addedVoters; track user.username) {
+        <ion-item>
+          <span>{{ user.firstname }} {{ user.lastname }}</span>
+          <ion-button slot="end" color="medium" (click)="removeUser(user.username)" [disabled]="activeAction !== null">
+            {{ activeAction === 'remove:' + user.username ? 'Removing...' : 'Remove' }}
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+    @if (!isLoading && !errorMessage && addedVoters.length === 0) {
+      <p>This ballot has no voters yet.</p>
+    }
+  </main>
 </ion-content>

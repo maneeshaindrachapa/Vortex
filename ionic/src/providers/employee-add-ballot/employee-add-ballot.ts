@@ -1,45 +1,42 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
+import { ApiStatus, UserSummary } from '../api-types';
 
-//adding http module and rxjs module
-import { Http } from "@angular/http";
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/operator/map';
+@Injectable({ providedIn: 'root' })
+export class EmployeeAddBallotService {
+  private readonly http = inject(HttpClient);
 
-@Injectable()
-export class EmployeeAddBallotProvider {
-  ballotID: number;
-  organizationID: number;
-  constructor(public http: Http) {
-  }
-
-  //set Ballot ID
-  public setballotID(ballotID) {
-    this.ballotID = ballotID;
-  }
-  //get Ballot ID
-  public getballotID() {
-    return this.ballotID;
-  }
-  //set organizationID
-  public setOrganizationID(organizationID) {
-    this.organizationID = organizationID;
-  }
-  //getUsers
-  public getUsers() {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/AddUsersToVotingBallot/getUsers.php", JSON.stringify({ "organizationID": this.organizationID, "ballotID": this.ballotID })).map(res => res.json());
+  getUsers(organizationId: number, ballotId: number): Observable<UserSummary[]> {
+    return this.http.post<UserSummary[]>(
+      apiUrl('AddUsersToVotingBallot/getUsers.php'),
+      { organizationID: organizationId, ballotID: ballotId },
+    );
   }
 
-  //add user to ballot
-  public addUserToBallot(username, ballotID) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/AddUsersToVotingBallot/addUsers.php", JSON.stringify({ "username": username, "ballotID": ballotID })).map(res => res.json());
+  addUserToBallot(username: string, ballotId: number): Observable<ApiStatus> {
+    return this.http.post<ApiStatus>(
+      apiUrl('AddUsersToVotingBallot/addUsers.php'),
+      { username, ballotID: ballotId },
+    );
   }
 
-  //remove user from ballot
-  public removeUserFromBallot(username, ballotID) {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/AddUsersToVotingBallot/removeVoters.php", JSON.stringify({ "username": username, "organizationID": this.organizationID, "ballotID": ballotID })).map(res => res.json());
+  removeUserFromBallot(
+    username: string,
+    organizationId: number,
+    ballotId: number,
+  ): Observable<boolean> {
+    return this.http.post<boolean>(
+      apiUrl('AddUsersToVotingBallot/removeVoters.php'),
+      { username, organizationID: organizationId, ballotID: ballotId },
+    );
   }
-  //get voters that already added
-  public getVoters() {
-    return this.http.post("https://vortexmobievotingapp.000webhostapp.com/vortex/api/AddUsersToVotingBallot/getVoters.php", JSON.stringify({ "organizationID": this.organizationID, "ballotID": this.ballotID })).map(res => res.json());
+
+  getVoters(organizationId: number, ballotId: number): Observable<UserSummary[]> {
+    return this.http.post<UserSummary[]>(
+      apiUrl('AddUsersToVotingBallot/getVoters.php'),
+      { organizationID: organizationId, ballotID: ballotId },
+    );
   }
 }

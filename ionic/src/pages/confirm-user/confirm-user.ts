@@ -1,70 +1,77 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, AlertController, LoadingController, Loading } from 'ionic-angular';
-import {AuthServiceProvider } from '../../providers/auth-service/auth-service';
+import { Component, inject, OnInit } from '@angular/core';
+import { IonButton, IonContent, IonHeader, IonItem, IonTitle, IonToolbar } from '@ionic/angular';
+import { finalize } from 'rxjs';
+import { UserSummary } from '../../providers/api-types';
+import { AuthService } from '../../providers/auth-service/auth-service';
 
-@IonicPage()
 @Component({
-  selector: 'page-confirm-user',
-  templateUrl: 'confirm-user.html',
+  imports: [IonButton, IonContent, IonHeader, IonItem, IonTitle, IonToolbar],
+  selector: 'app-confirm-user-page',
+  standalone: true,
+  styleUrl: './confirm-user.scss',
+  templateUrl: './confirm-user.html',
 })
-export class ConfirmUserPage {
-  username:string;
-  users: user[] = [];
-  loading:Loading;
-  constructor(public navCtrl: NavController, private alertCtrl: AlertController, private loadingCtrl: LoadingController,private auth:AuthServiceProvider) {
-    this.username=this.auth.getUser();
-    this.getUnacceptedUsers();
+export class ConfirmUserPage implements OnInit {
+  private readonly auth = inject(AuthService);
+
+  users: UserSummary[] = [];
+  acceptingUsername: string | null = null;
+  errorMessage = '';
+  isLoading = false;
+  successMessage = '';
+
+  ngOnInit(): void {
+    this.loadUsers();
   }
 
-  //get unaccepted users
-  public getUnacceptedUsers() {
-    this.auth.getUnacceptedUsers(this.username).subscribe(user => {
-      for (let i in user) {
-        this.users.push(user[i]);
-      }
-    },
-      error => {
-        //console.log(error);
-      });
-  }
+  loadUsers(): void {
+    const username = this.auth.getUser();
+    if (username === null) {
+      this.errorMessage = 'Sign in again to view user requests.';
+      return;
+    }
 
-  //accept user
-  public acceptUser(username){
-    this.showLoading();
-    this.auth.acceptUser(username).subscribe(user => {
-      this.showMessage("Success","User accepted to the Organization");
-      this.users=[];
-      this.getUnacceptedUsers();
-    },
-      error => {
-        this.showMessage("Error","There is an error in Connection");
-      });
-  }
-
-  showLoading() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Please wait...',
-      dismissOnPageChange: true
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.auth.getUnacceptedUsers(username).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (users) => {
+        this.users = users;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load user requests. Please try again.';
+      },
     });
-    this.loading.present();
   }
 
-  showMessage(title,text) {
-    this.loading.dismiss();
-    let alert = this.alertCtrl.create({
-      title: title,
-      subTitle: text,
-      buttons: ['OK']
+  acceptUser(username: string): void {
+    if (this.acceptingUsername !== null) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.acceptingUsername = username;
+    this.auth.acceptUser(username).pipe(
+      finalize(() => {
+        this.acceptingUsername = null;
+      }),
+    ).subscribe({
+      next: (accepted) => {
+        if (!accepted) {
+          this.errorMessage = 'The user request could not be accepted.';
+          return;
+        }
+
+        this.successMessage = 'User accepted to the organization.';
+        this.loadUsers();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to accept the user. Please try again.';
+      },
     });
-    alert.present();
   }
-
-
-}
-interface user {
-  username: string,
-  firstname: string,
-  lastname: string,
-  organizationID: number,
-  accepted:number
 }

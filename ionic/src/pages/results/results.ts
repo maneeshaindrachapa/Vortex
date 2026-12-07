@@ -1,114 +1,226 @@
-import { ViewChild, Component } from '@angular/core';
-import { IonicPage, NavController} from 'ionic-angular';
-import { Chart } from 'chart.js';
-import { BallotServiceProvider } from '../../providers/ballot-service/ballot-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Location } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonText, IonTitle, IonToolbar } from '@ionic/angular';
+import Chart from 'chart.js/auto';
+import { EMPTY, Observable, finalize, switchMap, throwError } from 'rxjs';
+import { Ballot, VotingOption } from '../../providers/api-types';
+import { AuthService } from '../../providers/auth-service/auth-service';
+import { BallotService } from '../../providers/ballot-service/ballot-service';
 
-@IonicPage()
 @Component({
-    selector: 'page-results',
-    templateUrl: 'results.html',
+  imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonText, IonTitle, IonToolbar],
+  selector: 'app-results-page',
+  standalone: true,
+  styleUrl: './results.scss',
+  templateUrl: './results.html',
 })
-export class ResultsPage {
-    votingBallotID: Number;
+export class ResultsPage implements OnInit, AfterViewInit, OnDestroy {
+  private readonly auth = inject(AuthService);
+  private readonly ballotApi = inject(BallotService);
+  private readonly location = inject(Location);
+  private ballotId: number | null = null;
+  private charts: Chart[] = [];
+  private viewReady = false;
 
-    //variables for charts
-    @ViewChild('barCanvas') barCanvas;
-    @ViewChild('doughnutCanvas') doughnutCanvas;
-    @ViewChild('pieCanvas') pieCanvas;
-    barChart: any;
-    doughnutChart: any;
-    pieChart: any;
+  @ViewChild('barCanvas') private barCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('doughnutCanvas') private doughnutCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('pieCanvas') private pieCanvas?: ElementRef<HTMLCanvasElement>;
 
-    //results data set
-    options: votingOption[] = [];
-    results = [];
-    backgroundColor = ['rgba(199, 0, 57, 0.4)', 'rgba(26, 82, 118, 0.4)', 'rgba(241, 196, 15 , 0.4)', 'rgba(29, 131, 72, 0.4)', 'rgba(81, 90, 90, 0.4)', 'rgba(125, 60, 152  , 0.4)'];
-    borderColor = ['rgba(199, 0, 57,1)', 'rgba(26, 82, 118, 1)', 'rgba(241, 196, 15, 1)', 'rgba(29, 131, 72, 1)', 'rgba(81, 90, 90, 1)', 'rgba(125, 60, 152  , 1)'];
-    hoverBackgroundColor = ["#C70039", "#1A5276", "#F1C40F", "#1D8348", "#515A5A  ", "#7D3C98"];
-    constructor(public nav: NavController, private ballotSer: BallotServiceProvider) {
-        this.votingBallotID = this.ballotSer.getvotingballotid();//get voting ballot ID
-        this.getOptions(); //get the options of the ballot
+  errorMessage = '';
+  isLoading = false;
+  isEmpty = false;
+  options: VotingOption[] = [];
+  resultCounts: number[] = [];
 
+  ngOnInit(): void {
+    this.ballotId = this.stateId(this.location.getState());
+    this.loadResults();
+  }
+
+  ngAfterViewInit(): void {
+    this.viewReady = true;
+    this.renderCharts();
+  }
+
+  ngOnDestroy(): void {
+    this.destroyCharts();
+  }
+
+  loadResults(): void {
+    if (this.isLoading) {
+      return;
+    }
+    if (this.ballotId === null) {
+      this.errorMessage = 'A valid ballot is required to view results.';
+      return;
+    }
+    const ballotId = this.ballotId;
+
+    const ballots = this.availableBallots();
+    if (ballots === null) {
+      return;
     }
 
-    getOptions() {
-        this.ballotSer.getvotingOptions(this.votingBallotID).subscribe(Option => {
-            for (let i in Option) {
-                this.options.push(Option[i]);
+    this.errorMessage = '';
+    this.isEmpty = false;
+    this.options = [];
+    this.resultCounts = [];
+    this.destroyCharts();
+    this.isLoading = true;
+
+    ballots.pipe(
+      switchMap((listed) => {
+        const ballot = listed.find((candidate) => Number(candidate.votingBallotID) === ballotId);
+        if (ballot === undefined) {
+          return throwError(() => new Error('ballot-not-authorized'));
+        }
+        if (!this.hasEnded(ballot)) {
+          return throwError(() => new Error('ballot-not-ended'));
+        }
+
+        return this.ballotApi.getVotingOptions(ballotId).pipe(
+          switchMap((options) => {
+            this.options = options;
+            if (options.length === 0) {
+              this.isEmpty = true;
+              return EMPTY;
             }
-            this.getResults(this.options); //get the results of the ballot
+
+            return this.ballotApi.getResults(ballotId, options.map((option) => Number(option.votingoptionID))).pipe(
+              switchMap((counts) => this.validCounts(counts, options.length)
+                ? [counts]
+                : throwError(() => new Error('invalid-result-counts'))),
+            );
+          }),
+        );
+      }),
+      finalize(() => {
+        this.isLoading = false;
+        this.renderCharts();
+      }),
+    ).subscribe({
+      next: (counts) => {
+        this.resultCounts = counts;
+        this.renderCharts();
+      },
+      error: (error: unknown) => {
+        this.errorMessage = this.accessError(error);
+      },
+    });
+  }
+
+  private availableBallots(): Observable<Ballot[]> | null {
+    const userType = this.auth.getUserType();
+    if (userType === 2) {
+      return this.auth.getVotingBallots();
+    }
+    if (userType === 1) {
+      const username = this.auth.getUser();
+      if (username !== null) {
+        return this.auth.getEmployeeVotingBallots(username);
+      }
+    }
+
+    this.errorMessage = 'Sign in with an authorized account to view results.';
+    return null;
+  }
+
+  private hasEnded(ballot: Ballot): boolean {
+    const end = Date.parse(`${ballot.endDate}T${ballot.endTime}Z`);
+    return Number.isFinite(end) && end <= Date.now();
+  }
+
+  private validCounts(counts: number[], optionCount: number): boolean {
+    return Array.isArray(counts)
+      && counts.length === optionCount
+      && counts.every((count) => Number.isSafeInteger(count) && count >= 0);
+  }
+
+  private accessError(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      return 'You are not authorized to view these results.';
+    }
+    if (error instanceof Error && error.message === 'ballot-not-authorized') {
+      return 'You are not authorized to view this ballot.';
+    }
+    if (error instanceof Error && error.message === 'ballot-not-ended') {
+      return 'Results are available only after the ballot has ended.';
+    }
+    return 'Unable to load results. Please retry.';
+  }
+
+  private renderCharts(): void {
+    if (!this.viewReady || this.isLoading || this.errorMessage || this.isEmpty || this.options.length === 0) {
+      return;
+    }
+    const barCanvas = this.barCanvas?.nativeElement;
+    const doughnutCanvas = this.doughnutCanvas?.nativeElement;
+    const pieCanvas = this.pieCanvas?.nativeElement;
+    if (barCanvas === undefined || doughnutCanvas === undefined || pieCanvas === undefined) {
+      return;
+    }
+
+    this.destroyCharts();
+    const labels = this.options.map((option) => option.votingoptionName);
+    const backgroundPalette = [
+      'rgba(199, 0, 57, 0.4)',
+      'rgba(26, 82, 118, 0.4)',
+      'rgba(241, 196, 15, 0.4)',
+      'rgba(29, 131, 72, 0.4)',
+      'rgba(81, 90, 90, 0.4)',
+      'rgba(125, 60, 152, 0.4)',
+    ];
+    const borderPalette = [
+      'rgba(199, 0, 57, 1)',
+      'rgba(26, 82, 118, 1)',
+      'rgba(241, 196, 15, 1)',
+      'rgba(29, 131, 72, 1)',
+      'rgba(81, 90, 90, 1)',
+      'rgba(125, 60, 152, 1)',
+    ];
+    const fills = labels.map((_, index) => backgroundPalette[index % backgroundPalette.length]);
+    const borders = labels.map((_, index) => borderPalette[index % borderPalette.length]);
+    const values = [...this.resultCounts];
+
+    this.charts = [
+      new Chart(barCanvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Votes', data: values, backgroundColor: fills, borderColor: borders, borderWidth: 1 }],
         },
-            error => {
-                //error
-            });
-    }
+        options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+      }),
+      new Chart(doughnutCanvas, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ label: 'Votes', data: values, backgroundColor: fills }] },
+        options: { responsive: true },
+      }),
+      new Chart(pieCanvas, {
+        type: 'pie',
+        data: { labels, datasets: [{ label: 'Votes', data: values, backgroundColor: fills }] },
+        options: { responsive: true },
+      }),
+    ];
+  }
 
-    getResults(options) {
-        this.ballotSer.getResults(this.votingBallotID, options).subscribe(results => {
-            let label = []; //temp variables
-            let backgroundColorArray = [];
-            let borderColorArray = [];
-            let hoverBackgroundColorArray = [];
-            for (let i = 0; i < results.length; i++) {
-                this.results.push(results[i]);
-                label.push(options[i].votingoptionName);
-                backgroundColorArray.push(this.backgroundColor[i]);
-                borderColorArray.push(this.borderColor[i]);
-                hoverBackgroundColorArray.push(this.hoverBackgroundColor[i]);
-            }
-            this.barChart = new Chart(this.barCanvas.nativeElement, { //bar chart
-                type: 'bar',
-                data: {
-                    labels: label,
-                    datasets: [{
-                        label: '# of Votes',
-                        data: this.results,
-                        backgroundColor: backgroundColorArray,
-                        borderColor: borderColorArray,
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    scales: {
-                        yAxes: [{
-                            ticks: {
-                                beginAtZero: true
-                            }
-                        }]
-                    }
-                }
-            });
-            this.doughnutChart = new Chart(this.doughnutCanvas.nativeElement, { //doughnut chart
-                type: 'doughnut',
-                data: {
-                    labels: label,
-                    datasets: [{
-                        label: '# of Votes',
-                        data: this.results,
-                        backgroundColor: backgroundColorArray,
-                        hoverBackgroundColor: hoverBackgroundColorArray
-                    }]
-                }
-            });
-            this.pieChart=new Chart(this.pieCanvas.nativeElement,{ //pie chart
-                type: 'pie',
-                data: {
-                labels: label,
-                datasets: [{
-                    label: "# of Votes",
-                    backgroundColor: backgroundColorArray,
-                    data: this.results
-                }]
-                }
-            });
-        },(error=>{
-            console.log(error);
-        }));
+  private destroyCharts(): void {
+    for (const chart of this.charts) {
+      chart.destroy();
     }
-}
+    this.charts = [];
+  }
 
-interface votingOption {
-    votingballotID: Number,
-    votingoptionID: Number,
-    votingoptionName: string
+  private stateId(state: unknown): number | null {
+    if (typeof state !== 'object' || state === null || !('ballotId' in state)) {
+      return null;
+    }
+    const value = state.ballotId;
+    if (typeof value !== 'number' && typeof value !== 'string') {
+      return null;
+    }
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  }
 }

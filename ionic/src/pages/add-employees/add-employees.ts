@@ -1,140 +1,171 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, AlertController, LoadingController, Loading } from 'ionic-angular';
-import { EmployeeAddBallotProvider } from '../../providers/employee-add-ballot/employee-add-ballot';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Location } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { IonButton, IonContent, IonHeader, IonItem, IonList, IonSearchbar, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
+import { forkJoin, finalize } from 'rxjs';
+import { UserSummary } from '../../providers/api-types';
+import { EmployeeAddBallotService } from '../../providers/employee-add-ballot/employee-add-ballot';
 
-@IonicPage()
 @Component({
-  selector: 'page-add-employees',
-  templateUrl: 'add-employees.html',
+  imports: [IonButton, IonContent, IonHeader, IonItem, IonList, IonSearchbar, IonSpinner, IonTitle, IonToolbar],
+  selector: 'app-add-employees-page',
+  standalone: true,
+  styleUrl: './add-employees.scss',
+  templateUrl: './add-employees.html',
 })
-export class AddEmployeesPage {
-  ballotID: number;
-  loading: Loading;
-  items: user[] = [];
-  users: user[] = [];
-  addedVoters: user[] = [];
-  constructor(public navCtrl: NavController, private empAddBallot: EmployeeAddBallotProvider, private alertCtrl: AlertController, private loadingCtrl: LoadingController) {
-    this.initializeItems();
-    this.ballotID = this.empAddBallot.getballotID();
-  }
-  //get the voters
-  public voters() {
-    this.empAddBallot.getVoters().subscribe(voters => {
-      for (let i in voters) {
-        this.addedVoters.push(voters[i]);
-      }
-    },
-      error => {
-        //console.log(error);
-      });
-  }
+export class AddEmployeesPage implements OnInit {
+  private readonly location = inject(Location);
+  private readonly service = inject(EmployeeAddBallotService);
+  private ballotId: number | null = null;
+  private organizationId: number | null = null;
 
-  //initialize items
-  initializeItems() {
-    this.addedVoters = [];
-    setTimeout(1);
-    this.voters();
-    this.empAddBallot.getUsers().subscribe(users => {
-      for (let i in users) {
-        var counter = 0;
-        for (let j in this.addedVoters) {
-          counter++;
-          if (users[i].username == this.addedVoters[j].username) {
-            break;
-          } else if (counter == this.addedVoters.length) {
-            this.items.push(users[i]);
-            this.users.push(users[i]);
-            counter = 0;
-          }
-        }
-        if (this.addedVoters.length == 0) {
-          this.items.push(users[i]);
-          this.users.push(users[i]);
-        }
-      }
-    },
-      error => {
-        //if error happens this will be called
-      });
-  }
+  users: UserSummary[] = [];
+  items: UserSummary[] = [];
+  addedVoters: UserSummary[] = [];
+  activeAction: string | null = null;
+  errorMessage = '';
+  isLoading = false;
+  successMessage = '';
 
-  initializeSearch() {
-    this.items = this.users;
-  }
-
-  //search bar function
-  getUserDetails(ev: any) {
-    // Reset items back to all of the items
-    this.initializeSearch();
-    // set val to the value of the searchbar
-    let val = ev.target.value;
-    // if the value is an empty string don't filter the items
-    if (val && val.trim() != '') {
-      this.items = this.items.filter((item) => {
-        if (item.firstname.toLowerCase().indexOf(val.toLowerCase()) > -1 || item.lastname.toLowerCase().indexOf(val.toLowerCase()) > -1) {
-          return item;
-        };
-      });
+  ngOnInit(): void {
+    const state = this.location.getState();
+    const ballotId = this.stateId(state, 'ballotId');
+    const organizationId = this.stateId(state, 'organizationId');
+    if (ballotId === null || organizationId === null) {
+      this.errorMessage = 'A valid ballot and organization are required to manage voters.';
+      return;
     }
-    return false;
+
+    this.ballotId = ballotId;
+    this.organizationId = organizationId;
+    this.loadUsers();
   }
 
-  //add user to the voting ballot
-  public addUser(username) {
-    this.showLoading();
-    this.empAddBallot.addUserToBallot(username, this.ballotID).subscribe(user => {
-      if (user == "0") {
-        this.showText("User added to voting ballot successfully.");
-      } else if (user == "1") {
-        this.showText("User Already added to the Voting Ballot");
-      }
-      this.items = [];
-      this.users = [];
-      this.initializeItems();
-    },
-      error => {
-        //console.log(error);
-      });
-  }
-  //remove user from voting ballot
-  public removeUser(username) {
-    this.showLoading();
-    this.empAddBallot.removeUserFromBallot(username, this.ballotID).subscribe(user => {
-      this.showText("User Removed successfully.");
-      this.items = [];
-      this.users = [];
-      this.initializeItems();
-    },
-      error => {
-        //console.log(error);
-      });
-  }
+  loadUsers(): void {
+    if (this.ballotId === null || this.organizationId === null) {
+      this.errorMessage = 'A valid ballot and organization are required to manage voters.';
+      return;
+    }
 
-  //loading 
-  showLoading() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Please wait...',
-      dismissOnPageChange: true
+    this.errorMessage = '';
+    this.isLoading = true;
+    forkJoin({
+      users: this.service.getUsers(this.organizationId, this.ballotId),
+      voters: this.service.getVoters(this.organizationId, this.ballotId),
+    }).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: ({ users, voters }) => {
+        this.addedVoters = voters.filter((user) => Number(user.organizationID) === this.organizationId);
+        const assignedUsernames = new Set(this.addedVoters.map((user) => user.username));
+        this.users = users.filter((user) =>
+          Number(user.organizationID) === this.organizationId && !assignedUsernames.has(user.username));
+        this.items = [...this.users];
+      },
+      error: () => {
+        this.users = [];
+        this.items = [];
+        this.addedVoters = [];
+        this.errorMessage = 'Unable to load voters. Verify your organization access and try again.';
+      },
     });
-    this.loading.present();
   }
-  //alert
-  showText(text) {
-    this.loading.dismiss();
-    let alert = this.alertCtrl.create({
-      title: 'Success',
-      subTitle: text,
-      buttons: ['OK']
+
+  search(value: string): void {
+    const query = value.trim().toLocaleLowerCase();
+    this.items = query
+      ? this.users.filter((user) =>
+        `${user.firstname} ${user.lastname}`.toLocaleLowerCase().includes(query))
+      : [...this.users];
+  }
+
+  addUser(username: string): void {
+    if (this.activeAction !== null) {
+      return;
+    }
+    if (this.ballotId === null || !this.users.some((user) => user.username === username)) {
+      this.errorMessage = 'Select a valid user to add.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.activeAction = `add:${username}`;
+    this.service.addUserToBallot(username, this.ballotId).pipe(
+      finalize(() => {
+        this.activeAction = null;
+      }),
+    ).subscribe({
+      next: (status) => {
+        if (String(status) === '0') {
+          this.successMessage = 'User added to the voting ballot.';
+          this.loadUsers();
+        } else if (String(status) === '1') {
+          this.errorMessage = 'This user is already on the voting ballot.';
+        } else {
+          this.errorMessage = 'The user could not be added to this ballot.';
+        }
+      },
+      error: (error: unknown) => {
+        this.errorMessage = this.actionError(error, 'add');
+      },
     });
-    alert.present();
   }
 
-}
+  removeUser(username: string): void {
+    if (this.activeAction !== null) {
+      return;
+    }
+    if (this.ballotId === null || this.organizationId === null
+      || !this.addedVoters.some((user) => user.username === username)) {
+      this.errorMessage = 'Select a valid voter to remove.';
+      return;
+    }
 
-interface user {
-  votingballotID: any,
-  username: string,
-  firstname: string,
-  lastname: string,
-  organizationID: number
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.activeAction = `remove:${username}`;
+    this.service.removeUserFromBallot(username, this.organizationId, this.ballotId).pipe(
+      finalize(() => {
+        this.activeAction = null;
+      }),
+    ).subscribe({
+      next: (removed) => {
+        if (!removed) {
+          this.errorMessage = 'The voter could not be removed from this ballot.';
+          return;
+        }
+
+        this.successMessage = 'User removed from the voting ballot.';
+        this.loadUsers();
+      },
+      error: (error: unknown) => {
+        this.errorMessage = this.actionError(error, 'remove');
+      },
+    });
+  }
+
+  private stateId(state: unknown, key: 'ballotId' | 'organizationId'): number | null {
+    if (typeof state !== 'object' || state === null || !(key in state)) {
+      return null;
+    }
+
+    const value = (state as Record<typeof key, unknown>)[key];
+    if (typeof value !== 'number' && typeof value !== 'string') {
+      return null;
+    }
+
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  }
+
+  private actionError(error: unknown, action: 'add' | 'remove'): string {
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      return 'You are not authorized to manage voters for this organization.';
+    }
+
+    return `Unable to ${action} this voter. Please try again.`;
+  }
 }

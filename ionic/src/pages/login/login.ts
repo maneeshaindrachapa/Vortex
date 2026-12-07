@@ -1,119 +1,102 @@
-import { Component } from '@angular/core';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
-import { Storage } from '@ionic/storage';
+import { Location } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../providers/auth-service/auth-service';
 
-@IonicPage()
 @Component({
-  selector: 'page-login',
-  templateUrl: 'login.html',
+  imports: [
+    ReactiveFormsModule,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+  ],
+  selector: 'app-login-page',
+  standalone: true,
+  styleUrl: './login.scss',
+  templateUrl: './login.html',
 })
-export class LoginPage {
-  //declaring variables
-  loading: Loading;
-  registerCredentials = { username: "", password: "" };
-  viewShow: boolean = false;
+export class LoginPage implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
 
-  constructor(private nav: NavController, private auth: AuthServiceProvider, private alertCtrl: AlertController, private loadingCtrl: LoadingController, private storage: Storage) {
-    this.getStorage();
-  }
+  readonly form = new FormGroup({
+    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+  errorMessage = '';
+  isLoading = false;
 
-  //navigate to the sign up page
-  public createAccount() {
-    this.nav.push('SignUpPage');
-  }
-
-  //navigate to forget password
-  public forgetpassword() {
-    this.nav.push("ForgetpasswordPage");
-  }
-
-  //navigate to contactus 
-  public contactUs() {
-    this.nav.push("ContactUsPage");
-  }
-
-  //storage access
-  public getStorage() {
-    if (this.storage.ready) {
-      this.storage.get("userDetails").then(val => {
-        if (val) {
-          this.registerCredentials = val;
-        }
-        if ((this.registerCredentials.username.length > 0) && (this.registerCredentials.password.length > 0)) {
-          this.viewShow = false;
-          this.login();
-        } else {
-          this.registerCredentials.username = "";
-          this.registerCredentials.password = "";
-          this.setStorage();
-          this.viewShow = true;
-        };
-      });
-    }
-    this.check();
-  }
-
-  public check() {
-    if (this.registerCredentials.username.length == 0 && this.registerCredentials.password.length == 0) {
-      this.viewShow = true;
-    }
-  }
-  public setStorage() {
-    //save variables to storage as keys
-    if (this.storage.ready) {
-      this.storage.set("userDetails", this.registerCredentials);
-    };
-
-  }
-
-  //when click the login button
-  public login() {
-    this.showLoading();
-    this.auth.login(this.registerCredentials).subscribe(allowed => {
-      if(allowed!="-2"){
-        if (allowed != "-1") {
-          this.setStorage();
-          this.auth.setUser(allowed.username); //setting username
-          if (allowed.type == "1") {
-            this.nav.setRoot('EmployeeHomePage');
-          } else if (allowed.type == "2") {
-            this.nav.setRoot('MenubarPage');//manager will have a menubar
-          } else if (allowed.type == "3") {
-            this.nav.setRoot('AdminPage');//goes to admin page
-          }
-        } else {
-          this.showError("Access Denied");
-          this.viewShow = true;
-        }
-      }else{
-        this.showError("Invaild Credentials");
-        this.viewShow = true;
+  ngOnInit(): void {
+    const state = this.location.getState();
+    if (typeof state === 'object' && state !== null && 'message' in state) {
+      const message = (state as { message?: unknown }).message;
+      if (typeof message === 'string') {
+        this.errorMessage = message;
       }
-    },
-      error => {
-        this.showError("Cannot Connect to the Internet");
-        this.viewShow = true;
-      });
+    }
   }
 
-  showLoading() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Please wait...',
-      dismissOnPageChange: true
-    });
-    this.loading.present();
-
+  createAccount(): void {
+    void this.router.navigateByUrl('/sign-up');
   }
 
-  showError(text) {
-    this.loading.dismiss();
+  forgetPassword(): void {
+    void this.router.navigateByUrl('/forgetpassword');
+  }
 
-    let alert = this.alertCtrl.create({
-      title: 'Failed',
-      subTitle: text,
-      buttons: ['OK']
+  contactUs(): void {
+    void this.router.navigateByUrl('/contact-us');
+  }
+
+  submit(): void {
+    if (this.form.invalid || this.isLoading) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.auth.login(this.form.getRawValue()).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (result) => {
+        if (typeof result === 'string') {
+          this.errorMessage = result === '-1'
+            ? 'Access denied for this account.'
+            : 'Invalid credentials.';
+          return;
+        }
+
+        const destination = result.type === 1
+          ? '/employee-home'
+          : result.type === 2
+            ? '/menubar'
+            : result.type === 3
+              ? '/admin'
+              : null;
+
+        if (destination === null) {
+          this.errorMessage = 'This account has an unsupported role.';
+          return;
+        }
+
+        this.form.controls.password.reset();
+        void this.router.navigateByUrl(destination);
+      },
+      error: () => {
+        this.errorMessage = 'Unable to connect to Vortex. Please try again.';
+      },
     });
-    alert.present();
   }
 }

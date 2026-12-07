@@ -1,55 +1,8 @@
-page-login {
-    
-    .login-content {
-      background-image:url("../assets/imgs/blurrybackground.jpg");
-      background-repeat: none;
-      background-size: cover;
-      .logo-row {
-        padding-top: 15px;
-        padding-bottom: 15px;
-      }
- 
-      ion-row {
-         align-items: center;
-         text-align: center;
-       }
-   
-       ion-item {
-           border-radius: 30px !important;
-           padding-left: 30px !important;
-           font-size: 0.9em;
-           margin-bottom: 10px;
-           border: 1px solid #ffffff;
-           border-bottom: 0px !important;
-           box-shadow: none !important;
-       }
-   
-       .signin-col {
-         margin: 0px 16px 0px 16px;
-         padding-bottom: 8px;
-       }
-   
-       .item-inner {
-         border-bottom-color: #ffffff !important;
-         box-shadow: none !important;
-       }
-   
-       .submit-btn {
-         color:#FFF;
-         background: rgba(0,0,0,0);
-         border-radius: 30px !important;
-         border: 1px solid #FFF;
-       }
-   
-       .register-btn,.contactUs-btn {
-         color: #FFFFFF;
-         font-size: 0.9em;
-       }
+main {
+  max-width: 32rem;
+  margin: 2rem auto;
+}
 
-       .forgetpassword-btn{
-          color: #FFFFFF;
-          font-size: 0.8em;
-       }
-    }
-   
-  }
+nav {
+  display: grid;
+}

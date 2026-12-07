@@ -1,3 +1,4 @@
-export const environment: any = {
-    production: true,
-  };
+export const environment = {
+  production: true,
+  apiBaseUrl: '/vortex/api/',
+};

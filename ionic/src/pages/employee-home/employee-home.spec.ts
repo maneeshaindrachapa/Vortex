@@ -1,90 +1,136 @@
-import {} from 'jasmine';
-import { TestBed, ComponentFixture, async } from '@angular/core/testing';
-import { DebugElement, Component } from '@angular/core';
-import { By }           from '@angular/platform-browser';
-import { IonicModule, Refresher } from 'ionic-angular';
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { Ballot } from '../../providers/api-types';
+import { AuthService } from '../../providers/auth-service/auth-service';
+import { BallotService } from '../../providers/ballot-service/ballot-service';
 import { EmployeeHomePage } from './employee-home';
-import { NavController, AlertController, LoadingController, Loading, IonicPage } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
-import { HttpModule } from '@angular/http';
-import { ChartsModule } from 'ng2-charts';
-import { BrowserModule } from '@angular/platform-browser';
-import { NavMock, LoadingControllerMock, AuthServiceMock, BallotMock } from '../../mocks';
-import { IonicStorageModule } from '@ionic/storage';
-import { Storage } from '@ionic/storage';
-import { BallotServiceProvider } from '../../providers/ballot-service/ballot-service';
 
-let comp: EmployeeHomePage;
-let fixture: ComponentFixture<EmployeeHomePage>;
-let de: DebugElement;
-let el: HTMLElement;
-describe('Page:Employee Home Page', () => {
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [EmployeeHomePage],
-            providers: [
-                {provide:AuthServiceProvider,useClass:AuthServiceMock},
-                {provide: NavController, useClass: NavMock},
-                {provide:AlertController,useClass:LoadingControllerMock},
-                {provide:LoadingController,useClass:LoadingControllerMock},
-                {provide:BallotServiceProvider,useClass:BallotMock}
-            ],
-            imports: [
-                BrowserModule,
-                HttpModule,
-                ChartsModule,
-                IonicModule.forRoot(EmployeeHomePage),
-                IonicStorageModule.forRoot()
-            ]
-        }).compileComponents();
-    }));
- 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(EmployeeHomePage);
-        comp    = fixture.componentInstance;
-    });
- 
-    afterEach(() => {
-        fixture.destroy();
-        comp = null;
-        de = null;
-        el = null;
-    });
- 
-    it('Employee home page is created', () => {
-        expect(fixture).toBeTruthy();
-        expect(comp).toBeTruthy();
-    });
-    
-    it('Get Employee Voting Ballots',()=>{
-        let temp=fixture.debugElement.injector.get(EmployeeHomePage);
-        expect(temp.initializeItems()).toBeTruthy;
-    });
-    it('Log out user', () => {
-        let temp=fixture.debugElement.injector.get(EmployeeHomePage);
-        expect(temp.logout()).toBeTruthy;
-    });
-    it('email keys when user want to see the results', () => {
-        let votingballotID='1';
-        let temp=fixture.debugElement.injector.get(EmployeeHomePage);
-        expect(temp.sendKeys(votingballotID)).toBeTruthy;
-    });
-    it('Should go to Edit Profile Page', () => {
-        let navCtrl = fixture.debugElement.injector.get(NavController);
-        spyOn(navCtrl, 'push');
-        fixture.detectChanges();
-        de = fixture.debugElement.query(By.css('#editProfile'));
-        de.triggerEventHandler('click', null);
-        expect(navCtrl.push).toHaveBeenCalledWith('EditProfilePage');
-    });
-    it('Should go to View Results', () => {
-        let votingballotID='1';
-        let temp=fixture.debugElement.injector.get(EmployeeHomePage);
-        expect(temp.viewResults(votingballotID)).toBeTruthy;
-    });
-    it('Should go to Votings', () => {
-        let votingballotID='1';
-        let temp=fixture.debugElement.injector.get(EmployeeHomePage);
-        expect(temp.vote(votingballotID)).toBeTruthy;
-    });
+describe('EmployeeHomePage', () => {
+  const auth = {
+    getUser: vi.fn(),
+    getEmployeeVotingBallots: vi.fn(),
+    logout: vi.fn(),
+  };
+  const ballots: Ballot[] = [
+    {
+      votingBallotID: 21,
+      organizationID: 8,
+      votingBallotName: 'Open ballot',
+      votingBallotDescription: 'Select an option',
+      startDate: '2000-01-01',
+      startTime: '00:00:00',
+      endDate: '2999-01-01',
+      endTime: '00:00:00',
+      image: '',
+      noOfOptions: 2,
+    },
+    {
+      votingBallotID: 22,
+      organizationID: 8,
+      votingBallotName: 'Closed ballot',
+      votingBallotDescription: 'Voting has ended',
+      startDate: '2000-01-01',
+      startTime: '00:00:00',
+      endDate: '2000-02-01',
+      endTime: '00:00:00',
+      image: '',
+      noOfOptions: 2,
+    },
+  ];
+  const ballotService = {
+    sendMail: vi.fn(),
+    checkSecurity: vi.fn(),
+  };
+
+  beforeEach(async () => {
+    auth.getUser.mockReset().mockReturnValue('ada');
+    auth.getEmployeeVotingBallots.mockReset().mockReturnValue(of(ballots));
+    auth.logout.mockReset().mockReturnValue(of(true));
+    ballotService.sendMail.mockReset().mockReturnValue(of('1'));
+    ballotService.checkSecurity.mockReset().mockReturnValue(of(true));
+
+    await TestBed.configureTestingModule({
+      imports: [EmployeeHomePage],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+        { provide: BallotService, useValue: ballotService },
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('loads the signed-in employee ballots and marks voting availability', () => {
+    const fixture = TestBed.createComponent(EmployeeHomePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+
+    expect(auth.getEmployeeVotingBallots).toHaveBeenCalledWith('ada');
+    expect(page.items[0].vote).toBe(true);
+    expect(page.items[1].vote).toBe(false);
+  });
+
+  it('provides stable empty and failure states', () => {
+    auth.getEmployeeVotingBallots.mockReturnValueOnce(of([]));
+    const emptyFixture = TestBed.createComponent(EmployeeHomePage);
+    emptyFixture.detectChanges();
+    expect(emptyFixture.componentInstance.items).toEqual([]);
+
+    auth.getEmployeeVotingBallots.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const failedFixture = TestBed.createComponent(EmployeeHomePage);
+    failedFixture.detectChanges();
+    expect(failedFixture.componentInstance.errorMessage).toContain('Unable');
+    expect(failedFixture.componentInstance.isLoading).toBe(false);
+  });
+
+  it('navigates to voting with the selected ballot ID', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(EmployeeHomePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+
+    page.vote(21);
+
+    expect(navigate).toHaveBeenCalledWith('/voting', { state: { ballotId: 21 } });
+  });
+
+  it('sends result keys and navigates only after the server verifies them', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(EmployeeHomePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.resultBallotId = 22;
+    page.securityForm.setValue({ publicSecurityKey: 'public', privateSecurityKey: 'private' });
+
+    page.sendKeys(22);
+    expect(ballotService.sendMail).toHaveBeenCalledWith(22);
+    page.verifyResults();
+
+    expect(ballotService.checkSecurity).toHaveBeenCalledWith(22, 'public', 'private');
+    expect(navigate).toHaveBeenCalledWith('/results', { state: { ballotId: 22 } });
+  });
+
+  it('does not navigate on invalid security keys and reports request errors', () => {
+    const fixture = TestBed.createComponent(EmployeeHomePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.resultBallotId = 22;
+    page.securityForm.setValue({ publicSecurityKey: 'invalid-public', privateSecurityKey: 'invalid-private' });
+    ballotService.checkSecurity.mockReturnValueOnce(of(false));
+
+    page.verifyResults();
+
+    expect(page.errorMessage).toContain('invalid');
+
+    ballotService.sendMail.mockReturnValueOnce(throwError(() => new Error('offline')));
+    page.sendKeys(22);
+    expect(page.errorMessage).toContain('Unable');
+    expect(page.isLoading).toBe(false);
+  });
 });

@@ -1,51 +1,92 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
-import { AuthServiceProvider } from '../../providers/auth-service/auth-service';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonList,
+  IonMenu,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { finalize } from 'rxjs';
+import { ManagerHomePage } from '../manager-home/manager-home';
+import { AuthService } from '../../providers/auth-service/auth-service';
 
-export interface PageInterface {
-  title: string;
-  pageName: string;
-  tabComponent?: any;
-  index?: number;
-  icon: string;
-}
+const managerPages: Record<string, string> = {
+  'create-voting-ballot': '/create-voting-ballot',
+  'edit-profile': '/edit-profile',
+  'confirm-user': '/confirm-user',
+};
 
-@IonicPage()
 @Component({
-  selector: 'page-menubar',
-  templateUrl: 'menubar.html',
+  imports: [
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonList,
+    IonMenu,
+    IonTitle,
+    IonToolbar,
+    ManagerHomePage,
+  ],
+  selector: 'app-menubar-page',
+  standalone: true,
+  styleUrl: './menubar.scss',
+  templateUrl: './menubar.html',
 })
-export class MenubarPage {
-  rootPage = 'ManagerHomePage';
-  username:string;
-  requests='0';
-  constructor(public nav: NavController, public navParams: NavParams,private auth:AuthServiceProvider) {
-    this.username=this.auth.getUser();
-    this.getRequests();
+export class MenubarPage implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  errorMessage = '';
+  isLoading = false;
+  requests = 0;
+  username: string | null = null;
+
+  ngOnInit(): void {
+    this.refreshRequests();
   }
-  
-  //requests
-  getRequests(){
-    this.auth.getRequestNo(this.username).subscribe(requests => {
-     this.requests=requests;
-    },
-      error => {
-       //console.log("error");
+
+  refreshRequests(): void {
+    this.username = this.auth.getUser();
+    if (this.username === null) {
+      this.errorMessage = 'Sign in again to view manager requests.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.auth.getRequestNo(this.username).pipe(
+      finalize(() => {
+        this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (requests) => {
+        this.requests = requests;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load pending user requests.';
+      },
     });
   }
 
-  //open pages
-  openPage(pagename) {
-    this.nav.push(pagename);
-  }
-  menuOpened(){
-    this.username=this.auth.getUser();
-    this.getRequests();
-  }
-  menuClosed(){
-    this.username=this.auth.getUser();
-    this.getRequests();
+  menuOpened(): void {
+    this.refreshRequests();
   }
 
+  menuClosed(): void {
+    this.refreshRequests();
+  }
 
+  openPage(pageName: string): void {
+    const destination = managerPages[pageName];
+    if (destination === undefined) {
+      this.errorMessage = 'That manager page is not available.';
+      return;
+    }
+
+    this.errorMessage = '';
+    void this.router.navigateByUrl(destination);
+  }
 }
