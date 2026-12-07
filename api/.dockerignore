@@ -1,6 +1,17 @@
 .env
+.env.example
 .git
+.gitignore
 .phpunit.cache
 coverage
 vendor
 PHPMailer/vendor
+docker-compose.yaml
+compose.test.yaml
+Dockerfile.test
+Makefile
+README.md
+*.md
+.DS_Store
+tests
+migrations
