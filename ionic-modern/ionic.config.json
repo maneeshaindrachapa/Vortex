@@ -1,0 +1,7 @@
+{
+  "name": "vortex",
+  "type": "angular",
+  "integrations": {
+    "capacitor": {}
+  }
+}
