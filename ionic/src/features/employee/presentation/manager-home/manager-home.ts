@@ -21,8 +21,8 @@ import {
 } from '@ionic/angular';
 import { finalize } from 'rxjs';
 import { Ballot } from '@shared/types/api-types';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
-import { BallotService } from '../../ballot/application/ballot-service/ballot-service';
+import { AuthService } from '@features/auth/application/auth-service';
+import { BallotService } from '@features/ballot/application/ballot-service';
 
 interface ManagerBallot extends Ballot {
   addEmployees: boolean;

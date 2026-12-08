@@ -3,7 +3,7 @@ import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 import { Organization } from '@shared/types/api-types';
 import { AdminPage } from './admin';
 

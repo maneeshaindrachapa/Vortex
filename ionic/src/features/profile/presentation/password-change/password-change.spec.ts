@@ -1,9 +1,10 @@
 import { Location } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, describe, it, beforeEach, afterEach, expect } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { PasswordRecoveryService } from '../../auth/application/forget-password/forget-password';
+import { PasswordRecoveryService } from '@features/auth/application/forget-password';
 import { PasswordChangePage } from './password-change';
 
 describe('PasswordChangePage', () => {

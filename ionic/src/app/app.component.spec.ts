@@ -1,10 +1,11 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { apiUrl } from '../providers/api-url';
-import { AuthService } from '@features/auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 import { authTokenInterceptor } from '@features/auth/application/auth-token.service';
 import { AuthTokenService } from '@features/auth/application/auth-token.service';
 import { AppComponent } from './app.component';

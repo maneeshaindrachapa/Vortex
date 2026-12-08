@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { apiUrl } from '@core/http/api-url';
 import { ApiStatus, BallotDetails, VotingOption } from '@shared/types/api-types';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 
 @Injectable({ providedIn: 'root' })
 export class BallotService {

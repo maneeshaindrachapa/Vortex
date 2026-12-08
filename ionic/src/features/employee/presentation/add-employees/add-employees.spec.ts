@@ -5,7 +5,7 @@ import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { UserSummary } from '@shared/types/api-types';
-import { EmployeeAddBallotService } from '../application/employee-add-ballot/employee-add-ballot';
+import { EmployeeAddBallotService } from '@features/employee/application/employee-add-ballot';
 import { AddEmployeesPage } from './add-employees';
 
 describe('AddEmployeesPage', () => {

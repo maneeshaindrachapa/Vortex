@@ -4,8 +4,8 @@ import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Ballot } from '@shared/types/api-types';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
-import { BallotService } from '../../ballot/application/ballot-service/ballot-service';
+import { AuthService } from '@features/auth/application/auth-service';
+import { BallotService } from '@features/ballot/application/ballot-service';
 import { ResultsPage } from './results';
 
 const chartSpy = vi.hoisted(() => ({ create: vi.fn(), destroy: vi.fn() }));

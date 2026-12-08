@@ -4,7 +4,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { IonButton, IonContent, IonHeader, IonItem, IonList, IonSearchbar, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { forkJoin, finalize } from 'rxjs';
 import { UserSummary } from '@shared/types/api-types';
-import { EmployeeAddBallotService } from '../application/employee-add-ballot/employee-add-ballot';
+import { EmployeeAddBallotService } from '@features/employee/application/employee-add-ballot';
 
 @Component({
   imports: [IonButton, IonContent, IonHeader, IonItem, IonList, IonSearchbar, IonSpinner, IonTitle, IonToolbar],

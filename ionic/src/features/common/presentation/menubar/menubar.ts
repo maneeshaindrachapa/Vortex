@@ -11,7 +11,7 @@ import {
 } from '@ionic/angular';
 import { finalize } from 'rxjs';
 import { ManagerHomePage } from '../manager-home/manager-home';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 
 const managerPages: Record<string, string> = {
   'create-voting-ballot': '/create-voting-ballot',

@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonItem, IonList, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
 import { Organization } from '@shared/types/api-types';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 
 @Component({
   imports: [IonButton, IonContent, IonHeader, IonItem, IonList, IonSpinner, IonTitle, IonToolbar],

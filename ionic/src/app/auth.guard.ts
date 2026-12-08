@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '@features/auth/application/auth-service/auth-service';
+import { AuthService } from '@features/auth/application/auth-service';
 import { AuthTokenService } from '@features/auth/application/auth-token.service';
 
 export const authGuard: CanActivateFn = (route) => {

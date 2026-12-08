@@ -3,8 +3,8 @@ import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Ballot } from '@shared/types/api-types';
-import { AuthService } from '../../auth/application/auth-service/auth-service';
-import { BallotService } from '../../ballot/application/ballot-service/ballot-service';
+import { AuthService } from '@features/auth/application/auth-service';
+import { BallotService } from '@features/ballot/application/ballot-service';
 import { EmployeeHomePage } from './employee-home';
 
 describe('EmployeeHomePage', () => {

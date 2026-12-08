@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { resolveComponentResources } from '@angular/core/testing';
 
 /**
  * Global test setup for Vortex Ionic application
@@ -7,16 +8,14 @@ import { TestBed } from '@angular/core/testing';
  */
 
 // Initialize Angular TestBed environment once before all tests
+// Use jsdom environment only - don't load full browser modules
 let testBedInitialized = false;
-beforeAll(() => {
+beforeAll(async () => {
   if (!testBedInitialized) {
-    TestBed.initTestEnvironment(
-      [],
-      undefined,
-      {
-        teardown: { destroyAfterEach: true }
-      }
-    );
+    // For jsdom environment, initialize without browser dynamic module
+    TestBed.initTestEnvironment(undefined as any, undefined as any, {
+      teardown: { destroyAfterEach: true }
+    });
     testBedInitialized = true;
   }
 });

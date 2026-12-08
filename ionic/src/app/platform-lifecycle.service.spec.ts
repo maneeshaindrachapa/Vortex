@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { TestBed } from '@angular/core/testing';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { PlatformLifecycleService } from './platform-lifecycle.service';
 
 const { setStyle, hideSplash } = vi.hoisted(() => ({
@@ -19,8 +20,13 @@ vi.mock('@capacitor/splash-screen', () => ({
 describe('PlatformLifecycleService', () => {
   let service: PlatformLifecycleService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
+  beforeEach(async () => {
+    // For root-provided services, configureTestingModule might be empty
+    // but TestBed still needs to be reset between tests
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [PlatformLifecycleService],
+    });
     service = TestBed.inject(PlatformLifecycleService);
     setStyle.mockReset().mockResolvedValue(undefined);
     hideSplash.mockReset().mockResolvedValue(undefined);
