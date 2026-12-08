@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { apiUrl } from '/http/api-url';
-import { ApiStatus, UserSummary } from '/types/api-types';
+import { apiUrl } from '@core/http/api-url';
+import { ApiStatus, UserSummary } from '@shared/types/api-types';
 
 @Injectable({ providedIn: 'root' })
 export class EmployeeAddBallotService {

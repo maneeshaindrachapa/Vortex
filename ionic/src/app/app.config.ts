@@ -3,7 +3,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { routes } from './app.routes';
-import { authTokenInterceptor } from '../providers/auth-service/auth-token.interceptor';
+import { authTokenInterceptor } from '@features/auth/application/auth-token.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [

@@ -4,9 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
-import { Ballot } from '/types/api-types';
-import { AuthService } from '../../providers/auth-service/auth-service';
-import { BallotService } from '../application/ballot-service/ballot-service';
+import { Ballot } from '@shared/types/api-types';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { BallotService } from '../../ballot/application/ballot-service/ballot-service';
 import { VotingPage } from './voting';
 
 describe('VotingPage', () => {

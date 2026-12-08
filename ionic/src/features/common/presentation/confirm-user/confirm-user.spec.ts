@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { AuthService } from '../../providers/auth-service/auth-service';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
 import { ConfirmUserPage } from './confirm-user';
 
 describe('ConfirmUserPage', () => {

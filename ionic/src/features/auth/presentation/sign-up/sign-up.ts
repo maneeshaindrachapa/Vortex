@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
 import { Organization } from '@shared/types/api-types';
-import { AuthService } from '../application/auth-service';
+import { AuthService } from '../application/auth-service/auth-service';
 
 @Component({
   imports: [

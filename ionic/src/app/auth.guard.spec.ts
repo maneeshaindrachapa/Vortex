@@ -4,9 +4,9 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { apiUrl } from '../providers/api-url';
-import { AuthService } from '../providers/auth-service/auth-service';
-import { authTokenInterceptor } from '../providers/auth-service/auth-token.interceptor';
-import { AuthTokenService } from '../providers/auth-service/auth-token.service';
+import { AuthService } from '@features/auth/application/auth-service/auth-service';
+import { authTokenInterceptor } from '@features/auth/application/auth-token.service';
+import { AuthTokenService } from '@features/auth/application/auth-token.service';
 import { authGuard } from './auth.guard';
 
 @Component({ standalone: true, template: '' })

@@ -3,7 +3,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationError
 import { Router } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonText, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { BallotDetails } from '/types/api-types';
+import { BallotDetails } from '@shared/types/api-types';
 import { BallotService } from '../application/ballot-service/ballot-service';
 
 const nonBlank: ValidatorFn = (control): ValidationErrors | null =>

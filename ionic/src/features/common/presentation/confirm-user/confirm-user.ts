@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { IonButton, IonContent, IonHeader, IonItem, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { UserSummary } from '/types/api-types';
-import { AuthService } from '../../providers/auth-service/auth-service';
+import { UserSummary } from '@shared/types/api-types';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
 
 @Component({
   imports: [IonButton, IonContent, IonHeader, IonItem, IonTitle, IonToolbar],

@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { PasswordRecoveryService } from '../../providers/forget-password/forget-password';
+import { PasswordRecoveryService } from '../../auth/application/forget-password/forget-password';
 
 @Component({
   imports: [

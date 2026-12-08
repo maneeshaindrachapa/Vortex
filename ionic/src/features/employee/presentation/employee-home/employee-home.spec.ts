@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { Ballot } from '/types/api-types';
-import { AuthService } from '../../providers/auth-service/auth-service';
-import { BallotService } from '../../providers/ballot-service/ballot-service';
+import { Ballot } from '@shared/types/api-types';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
+import { BallotService } from '../../ballot/application/ballot-service/ballot-service';
 import { EmployeeHomePage } from './employee-home';
 
 describe('EmployeeHomePage', () => {

@@ -4,8 +4,8 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inj
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonText, IonTitle, IonToolbar } from '@ionic/angular';
 import Chart from 'chart.js/auto';
 import { EMPTY, Observable, finalize, switchMap, throwError } from 'rxjs';
-import { Ballot, VotingOption } from '/types/api-types';
-import { AuthService } from '../../providers/auth-service/auth-service';
+import { Ballot, VotingOption } from '@shared/types/api-types';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
 import { BallotService } from '../application/ballot-service/ballot-service';
 
 @Component({

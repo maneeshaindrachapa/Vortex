@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { ApiStatus } from '/types/api-types';
-import { AuthService } from '../../providers/auth-service/auth-service';
+import { ApiStatus } from '@shared/types/api-types';
+import { AuthService } from '../../auth/application/auth-service/auth-service';
 
 @Component({
   imports: [
