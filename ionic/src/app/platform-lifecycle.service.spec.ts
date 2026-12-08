@@ -20,13 +20,9 @@ vi.mock('@capacitor/splash-screen', () => ({
 describe('PlatformLifecycleService', () => {
   let service: PlatformLifecycleService;
 
-  beforeEach(async () => {
-    // For root-provided services, configureTestingModule might be empty
-    // but TestBed still needs to be reset between tests
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [PlatformLifecycleService],
-    });
+  beforeEach(() => {
+    // For services without components, inject directly without TestBed config
+    // The service has providedIn: 'root' so it's available in the test environment
     service = TestBed.inject(PlatformLifecycleService);
     setStyle.mockReset().mockResolvedValue(undefined);
     hideSplash.mockReset().mockResolvedValue(undefined);

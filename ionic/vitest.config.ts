@@ -15,20 +15,7 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.spec.ts'],
     exclude: ['node_modules', 'dist'],
-    poolOptions: {
-      vmThreads: {
-        singleThread: true,
-      },
-    },
-    define: {
-      '__ENVIRONMENT_PROD__': false,
-    },
-    alias: [
-      {
-        find: '../environments/environment',
-        replacement: resolve(__dirname, './src/test/mock-environment.ts'),
-      },
-    ],
+    singleThread: true,
     coverage: {
       provider: 'v8',
       reporter: ['html', 'lcov', 'text-summary', 'json'],
