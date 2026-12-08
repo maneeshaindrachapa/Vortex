@@ -1,0 +1,137 @@
+.PHONY: help docker-up docker-down docker-build docker-logs docker-test docker-dev docker-clean docker-rebuild docker-shell
+
+help:
+	@echo "Vortex Docker Commands"
+	@echo "======================"
+	@echo ""
+	@echo "Development:"
+	@echo "  make docker-dev       - Start all services for development"
+	@echo "  make docker-logs      - Show real-time logs"
+	@echo "  make docker-logs-ionic - Show Ionic app logs"
+	@echo "  make docker-logs-php  - Show PHP API logs"
+	@echo ""
+	@echo "Services:"
+	@echo "  make docker-up        - Start services in background"
+	@echo "  make docker-down      - Stop all services (keep volumes)"
+	@echo "  make docker-build     - Build all images"
+	@echo "  make docker-rebuild   - Rebuild all images from scratch"
+	@echo "  make docker-clean     - Remove all services and volumes (destructive)"
+	@echo ""
+	@echo "Testing:"
+	@echo "  make docker-test      - Run all tests in containers"
+	@echo "  make docker-test-ionic - Run Ionic tests"
+	@echo "  make docker-test-php  - Run PHP tests"
+	@echo ""
+	@echo "Utilities:"
+	@echo "  make docker-shell-ionic - Shell into Ionic container"
+	@echo "  make docker-shell-php   - Shell into PHP container"
+	@echo "  make docker-shell-db    - MySQL shell"
+	@echo "  make docker-status      - Show service status"
+	@echo ""
+
+docker-up:
+	docker-compose up -d
+	@echo "Services started. Run 'make docker-logs' to watch logs."
+
+docker-down:
+	docker-compose down
+
+docker-build:
+	docker-compose build
+
+docker-rebuild:
+	docker-compose build --no-cache
+
+docker-clean:
+	docker-compose down -v
+	@echo "All services and volumes removed."
+
+docker-dev:
+	docker-compose up
+
+docker-logs:
+	docker-compose logs -f
+
+docker-logs-ionic:
+	docker-compose logs -f ionic
+
+docker-logs-php:
+	docker-compose logs -f php
+
+docker-logs-mysql:
+	docker-compose logs -f mysql
+
+docker-logs-nginx:
+	docker-compose logs -f nginx
+
+docker-status:
+	docker-compose ps
+
+docker-test:
+	docker-compose -f docker-compose.yaml -f docker-compose.test.yaml up --abort-on-container-exit
+	docker-compose -f docker-compose.yaml -f docker-compose.test.yaml down
+
+docker-test-ionic:
+	docker-compose exec ionic npm run test:ci
+
+docker-test-php:
+	docker-compose exec php composer test
+
+docker-shell-ionic:
+	docker-compose exec ionic /bin/sh
+
+docker-shell-php:
+	docker-compose exec php /bin/bash
+
+docker-shell-db:
+	docker-compose exec mysql mysql -u root -proot vortex
+
+docker-migrate:
+	docker-compose exec php php artisan migrate
+
+docker-seed:
+	docker-compose exec php php artisan db:seed
+
+ionic-build:
+	docker-compose exec ionic npm run build
+
+ionic-install:
+	docker-compose exec ionic npm ci
+
+ionic-add:
+	docker-compose exec ionic npm install
+
+php-install:
+	docker-compose exec php composer install
+
+php-update:
+	docker-compose exec php composer update
+
+db-backup:
+	docker-compose exec mysql mysqldump -u root -proot vortex > backup-$$(date +%Y%m%d-%H%M%S).sql
+	@echo "Database backed up."
+
+db-restore:
+	@read -p "Enter backup file path: " backup; \
+	docker-compose exec -T mysql mysql -u root -proot vortex < $$backup
+	@echo "Database restored."
+
+# Combined commands
+start: docker-up
+	@echo "✓ Vortex is running!"
+	@echo ""
+	@echo "Access here:"
+	@echo "  - App:   http://localhost:4200"
+	@echo "  - API:   http://localhost:8000"
+	@echo "  - Mail:  http://localhost:8025"
+	@echo ""
+	@echo "Watch logs: make docker-logs"
+
+stop: docker-down
+	@echo "✓ Vortex stopped."
+
+restart: docker-down docker-up
+	@echo "✓ Vortex restarted."
+
+reset: docker-clean docker-build docker-up
+	@echo "✓ Vortex reset complete."

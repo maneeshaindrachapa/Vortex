@@ -156,6 +156,39 @@ The test Compose environment is isolated from production data. See
 [`api/.env.example`](./api/.env.example) for the API test setup and local
 configuration variable names.
 
+### Docker setup (Phase 2)
+
+The full Vortex stack (Ionic + PHP API + MySQL) can run in Docker containers for consistent development environments. See [`docs/DOCKER.md`](./docs/DOCKER.md) for complete Docker setup and usage instructions.
+
+**Quick start:**
+
+```sh
+# Start all services (Ionic on 4200, API on 8000, MySQL on 3306, Mail UI on 8025)
+docker-compose up -d
+
+# Watch logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+```
+
+**Using Make for convenience:**
+
+```sh
+make -f Makefile.docker start       # Start all services
+make -f Makefile.docker docker-logs # Watch logs
+make -f Makefile.docker docker-test # Run tests in containers
+make -f Makefile.docker stop        # Stop services
+make -f Makefile.docker help        # List all commands
+```
+
+**Services:**
+- **Ionic App** (port 4200): `http://localhost:4200`
+- **PHP API** (port 8000): `http://localhost:8000`
+- **MySQL** (port 3306): `mysql://root:root@localhost:3306/vortex`
+- **MailHog UI** (port 8025): `http://localhost:8025` (email testing)
+
 ### Browser development and checks
 
 From the repository root, install the locked client dependencies:

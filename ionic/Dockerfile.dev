@@ -1,0 +1,21 @@
+FROM node:24-alpine
+
+WORKDIR /app
+
+# Install global dependencies
+RUN npm install -g @angular/cli @ionic/cli
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy the entire app
+COPY . .
+
+# Expose the development server port
+EXPOSE 4200
+
+# Start the development server
+CMD ["npm", "start"]

@@ -1,0 +1,31 @@
+version: '3.8'
+
+# Docker Compose override for testing
+# Usage: docker-compose -f docker-compose.yaml -f docker-compose.test.yaml up
+
+services:
+  ionic:
+    command: npm run test:ci
+    ports:
+      - "9876:9876"  # Karma test runner
+
+  php:
+    environment:
+      APP_ENV: testing
+    command: >
+      sh -c "
+        composer install &&
+        php artisan migrate --env=testing &&
+        php artisan test
+      "
+
+  mysql:
+    environment:
+      MYSQL_DATABASE: vortex_test
+    volumes:
+      - ./api/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  mailhog:
+    # Keep mailhog available for email testing
+    profiles:
+      - test
