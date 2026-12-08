@@ -5,6 +5,8 @@ namespace Vortex\Api\Http\Controller;
 
 use PDO;
 use RuntimeException;
+use Vortex\Api\Application\Service\TestDatabaseService;
+use Vortex\Api\Application\Service\FixtureSeeder;
 
 /**
  * Test Controller - Provides test/debug endpoints for E2E testing
@@ -15,8 +17,13 @@ use RuntimeException;
  */
 final class TestController
 {
+    private TestDatabaseService $databaseService;
+    private FixtureSeeder $fixtureSeeder;
+
     public function __construct(private PDO $database)
     {
+        $this->databaseService = new TestDatabaseService($database);
+        $this->fixtureSeeder = new FixtureSeeder($database);
     }
 
     /**
@@ -53,60 +60,69 @@ final class TestController
     /**
      * Reset Database Endpoint
      * Clears all tables and recreates schema
-     * Stub for Task 2
      */
     public function resetDatabase(): array
     {
-        $this->guardTestEnvironment();
-
-        return [
-            'status' => 'pending',
-            'message' => 'Reset database method not yet implemented',
-        ];
+        try {
+            $this->guardTestEnvironment();
+            return $this->databaseService->resetDatabase();
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     /**
      * Seed Database Endpoint
      * Loads fixture data into database
-     * Stub for Task 3
      */
     public function seedDatabase(): array
     {
-        $this->guardTestEnvironment();
-
-        return [
-            'status' => 'pending',
-            'message' => 'Seed database method not yet implemented',
-        ];
+        try {
+            $this->guardTestEnvironment();
+            $body = json_decode(file_get_contents('php://input'), true) ?? [];
+            return $this->fixtureSeeder->seedFromFixture($body);
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     /**
      * Clear Votes Endpoint
      * Deletes all votes while preserving users and ballots
-     * Stub for Task 4
      */
     public function clearVotes(): array
     {
-        $this->guardTestEnvironment();
-
-        return [
-            'status' => 'pending',
-            'message' => 'Clear votes method not yet implemented',
-        ];
+        try {
+            $this->guardTestEnvironment();
+            return $this->databaseService->clearVotes();
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     /**
      * Delete Ballots Endpoint
      * Deletes all ballots and associated votes
-     * Stub for Task 4
      */
     public function deleteBallots(): array
     {
-        $this->guardTestEnvironment();
-
-        return [
-            'status' => 'pending',
-            'message' => 'Delete ballots method not yet implemented',
-        ];
+        try {
+            $this->guardTestEnvironment();
+            return $this->databaseService->deleteBallots();
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 }
