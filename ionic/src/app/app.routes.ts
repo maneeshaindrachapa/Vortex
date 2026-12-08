@@ -16,13 +16,13 @@ export const routes: Routes = [
   },
   {
     path: 'manager-home',
-    loadComponent: () => import('../pages/manager-home/manager-home').then((page) => page.ManagerHomePage),
+    loadComponent: () => import('@features/employee/presentation/manager-home/manager-home').then((page) => page.ManagerHomePage),
     canActivate: [authGuard],
     data: { title: 'Manager Home', roles: [2] },
   },
   {
     path: 'employee-home',
-    loadComponent: () => import('../pages/employee-home/employee-home').then((page) => page.EmployeeHomePage),
+    loadComponent: () => import('@features/employee/presentation/employee-home/employee-home').then((page) => page.EmployeeHomePage),
     canActivate: [authGuard],
     data: { title: 'Employee Home', roles: [1] },
   },
@@ -34,7 +34,7 @@ export const routes: Routes = [
   },
   {
     path: 'add-employees',
-    loadComponent: () => import('../pages/add-employees/add-employees').then((page) => page.AddEmployeesPage),
+    loadComponent: () => import('@features/employee/presentation/add-employees/add-employees').then((page) => page.AddEmployeesPage),
     canActivate: [authGuard],
     data: { title: 'Manage Voters', roles: [2] },
   },

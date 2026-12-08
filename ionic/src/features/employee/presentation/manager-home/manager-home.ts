@@ -20,7 +20,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { Ballot } from '../../providers/api-types';
+import { Ballot } from '/types/api-types';
 import { AuthService } from '../../providers/auth-service/auth-service';
 import { BallotService } from '../../providers/ballot-service/ballot-service';
 
