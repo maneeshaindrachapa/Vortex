@@ -58,7 +58,7 @@ e2e/
    export SKIP_WEBSERVER=1  # Skip webServer for fixture tests
    ```
 
-### Docker Setup (Phase 3)
+### Containerized Testing using Docker
 
 For fully containerized testing without local service dependencies:
 
@@ -152,29 +152,6 @@ test('example', async ({ page }) => {
 });
 ```
 
-### Test Data Structure
-
-**Users** (10+ test users):
-- **Admin** (2): ada (admin), bob (admin)
-- **Manager** (3): carol (manager), david (manager), eva (manager)
-- **Employee** (5): frank, grace, henry, ida, jack
-
-Each user has: `username`, `password`, `role`, `department`, `createdAt`
-
-**Ballots** (5+ test ballots):
-- **Active**: Open for voting
-- **Draft**: Not published
-- **Completed**: Voting closed, results available
-- **Cancelled**: Cancelled before voting
-
-Each ballot has: `title`, `state`, `options`, `results`, `votes`
-
-**Scenarios** (fixture sets):
-- `default.json` - Basic users and ballots
-- `multi-ballot.json` - Multiple concurrent ballots
-- `completed-voting.json` - Already completed voting scenarios
-- `permission-testing.json` - Test different role permissions
-
 ## Page Object Models
 
 Tests use Page Object Models to encapsulate page interactions:
@@ -241,61 +218,6 @@ Available methods:
 - `clearVotes()` - Clear votes only
 - `deleteBallots()` - Delete all ballots
 - `healthCheck()` - Verify database connectivity
-
-## Test Suites Overview
-
-### Authentication (24 tests total)
-
-**auth.spec.ts** (13 tests):
-- Login with valid/invalid credentials
-- Session token validation
-- Logout and session cleanup
-- Role-based redirects (admin, manager, employee)
-- Password validation rules
-
-**auth-advanced.spec.ts** (11 tests):
-- Password reset workflow
-- Role-based access control (RBAC)
-- Permission enforcement
-- Cross-role navigation blocking
-
-### Ballot Management (10 tests)
-
-**ballot.spec.ts**:
-- Create new ballot
-- Edit draft ballot
-- Publish ballot
-- Close active ballot
-- Archive completed ballot
-- Delete draft ballot
-- Duplicate ballot
-
-### Voting Workflows (8 tests)
-
-**voting.spec.ts**:
-- Cast vote on active ballot
-- Change vote while voting open
-- Prevent vote after voting closed
-- Submission confirmation
-- Vote count accuracy
-
-### Results Viewing (9 tests)
-
-**results.spec.ts**:
-- View results when voting closed
-- Results not visible while voting open
-- Chart rendering
-- Percentage calculations
-- Result breakdown by department
-
-### Test Data Validation (12 tests)
-
-**fixtures.spec.ts**:
-- Fixture loading validation
-- Scenario switching
-- Data consistency checks
-- User/ballot lookup verification
-- Database seeding validation
 
 ## Best Practices
 
@@ -405,11 +327,3 @@ make -f Makefile.e2e e2e-setup
 make -f Makefile.e2e e2e-test
 make -f Makefile.e2e e2e-down
 ```
-
-## Resources
-
-- [Playwright Docs](https://playwright.dev/)
-- [Best Practices](https://playwright.dev/docs/best-practices)
-- [Inspector](https://playwright.dev/docs/inspector)
-- [Debugging](https://playwright.dev/docs/debug)
-- [Testing Guide](../docs/testing-guide.md) - Comprehensive testing documentation

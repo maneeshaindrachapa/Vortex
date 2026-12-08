@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   api-e2e:
     build:
@@ -17,7 +15,7 @@ services:
       - ./test-data:/app/data
       - ./api:/app
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:80/test/health.php"]
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 5s
       timeout: 3s
       retries: 10
