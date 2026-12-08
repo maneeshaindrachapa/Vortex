@@ -3,8 +3,8 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable } from 'rxjs';
-import { authTokenInterceptor } from '../auth-service/auth-token.interceptor';
-import { apiUrl } from '../api-url';
+import { authTokenInterceptor } from '../../../core/http/auth-token.interceptor';
+import { apiUrl } from '../../../core/http/api-url';
 import { PasswordRecoveryService } from './forget-password';
 
 describe('PasswordRecoveryService', () => {

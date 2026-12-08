@@ -2,9 +2,9 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { authTokenInterceptor } from '../auth-service/auth-token.interceptor';
-import { AuthTokenService } from '../auth-service/auth-token.service';
-import { apiUrl } from '../api-url';
+import { authTokenInterceptor } from '../../../core/http/auth-token.interceptor';
+import { AuthTokenService } from '../../auth/application/auth-token.service';
+import { apiUrl } from '../../../core/http/api-url';
 import { EmployeeAddBallotService } from './employee-add-ballot';
 
 describe('EmployeeAddBallotService', () => {

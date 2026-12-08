@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { apiBaseUrl } from './api-url';
-import { AuthTokenService } from './auth-token.service';
+import { AuthTokenService } from '../../features/auth/application/auth-token.service';
 
 const publicEndpoints = new Set([
   'login.php',

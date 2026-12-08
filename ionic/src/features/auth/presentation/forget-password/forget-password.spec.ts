@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { of, throwError } from 'rxjs';
-import { PasswordRecoveryService } from '@features/auth/application/forget-password';
-import { ForgetPasswordPage } from './forgetpassword';
+import { PasswordRecoveryService } from '../../application/forget-password';
+import { ForgetPasswordPage } from './forget-password';
 
 describe('ForgetPasswordPage', () => {
   const recovery = { sendEmail: vi.fn() };

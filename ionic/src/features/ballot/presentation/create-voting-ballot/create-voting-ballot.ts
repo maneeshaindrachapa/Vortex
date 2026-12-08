@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonText, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
 import { BallotDetails } from '@shared/types/api-types';
-import { BallotService } from '../application/ballot-service/ballot-service';
+import { BallotService } from '../../application/ballot-service';
 
 const nonBlank: ValidatorFn = (control): ValidationErrors | null =>
   typeof control.value === 'string' && control.value.trim().length > 0 ? null : { blank: true };

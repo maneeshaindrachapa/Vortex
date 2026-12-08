@@ -1,4 +1,5 @@
-import { TestBed, describe, it, beforeEach, expect } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { describe, it, beforeEach, expect } from 'vitest';
 import { AuthTokenService } from './auth-token.service';
 
 describe('AuthTokenService', () => {

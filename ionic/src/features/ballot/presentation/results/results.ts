@@ -5,8 +5,8 @@ import { IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeade
 import Chart from 'chart.js/auto';
 import { EMPTY, Observable, finalize, switchMap, throwError } from 'rxjs';
 import { Ballot, VotingOption } from '@shared/types/api-types';
-import { AuthService } from '@features/auth/application/auth-service';
-import { BallotService } from '../application/ballot-service/ballot-service';
+import { AuthService } from '../../../auth/application/auth-service';
+import { BallotService } from '../../application/ballot-service';
 
 @Component({
   imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonText, IonTitle, IonToolbar],

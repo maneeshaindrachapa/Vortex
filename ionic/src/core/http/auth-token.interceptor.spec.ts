@@ -3,10 +3,10 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
-import { apiUrl } from '../api-url';
-import { AuthService } from './auth-service';
+import { apiUrl } from './api-url';
+import { AuthService } from '../../features/auth/application/auth-service';
 import { authTokenInterceptor } from './auth-token.interceptor';
-import { AuthTokenService } from './auth-token.service';
+import { AuthTokenService } from '../../features/auth/application/auth-token.service';
 
 describe('authTokenInterceptor', () => {
   let http: HttpClient;

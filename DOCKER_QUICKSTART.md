@@ -1,6 +1,6 @@
 # Docker Quick Start
 
-This is a quick reference for getting Vortex running in Docker. For detailed documentation, see [`docs/DOCKER.md`](./docs/DOCKER.md).
+This is a quick reference for getting Vortex running in Docker. For detailed documentation, see [`docs/docker.md`](./docs/docker.md).
 
 ## One-Time Setup
 

@@ -3,9 +3,9 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from './auth-service';
-import { authTokenInterceptor } from './auth-token.interceptor';
+import { authTokenInterceptor } from '../../../core/http/auth-token.interceptor';
 import { AuthTokenService } from './auth-token.service';
-import { apiUrl } from '../api-url';
+import { apiUrl } from '../../../core/http/api-url';
 
 describe('AuthService', () => {
   let service: AuthService;
