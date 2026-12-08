@@ -1,6 +1,5 @@
 import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { resolveComponentResources } from '@angular/core/testing';
 
 /**
  * Global test setup for Vortex Ionic application
@@ -13,6 +12,7 @@ let testBedInitialized = false;
 beforeAll(async () => {
   if (!testBedInitialized) {
     // For jsdom environment, initialize without browser dynamic module
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     TestBed.initTestEnvironment(undefined as any, undefined as any, {
       teardown: { destroyAfterEach: true }
     });

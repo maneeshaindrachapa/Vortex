@@ -31,11 +31,11 @@ export function createMockHttpResponse<T>(data: T, status = 200) {
 }
 
 // Mock local storage helper
-export function setMockLocalStorage(key: string, value: any) {
+export function setMockLocalStorage(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-export function getMockLocalStorage(key: string) {
+export function getMockLocalStorage(key: string): unknown {
   const value = localStorage.getItem(key);
   return value ? JSON.parse(value) : null;
 }
@@ -71,8 +71,8 @@ export const mockUser: MockUser = {
 };
 
 // Mock fetch for API calls
-export function mockFetch(response: any, status = 200) {
-  global.fetch = vi.fn(() =>
+export function mockFetch(response: unknown, status = 200) {
+  globalThis.fetch = vi.fn(() =>
     Promise.resolve({
       ok: status >= 200 && status < 300,
       status,
