@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { PasswordRecoveryService } from '../../providers/forget-password/forget-password';
+import { PasswordRecoveryService } from '../application/forget-password/forget-password';
 import { ForgetPasswordPage } from './forgetpassword';
 
 describe('ForgetPasswordPage', () => {

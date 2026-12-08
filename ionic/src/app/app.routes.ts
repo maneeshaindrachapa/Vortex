@@ -3,9 +3,9 @@ import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
-  { path: 'login', loadComponent: () => import('../pages/login/login').then((page) => page.LoginPage) },
-  { path: 'sign-up', loadComponent: () => import('../pages/sign-up/sign-up').then((page) => page.SignUpPage) },
-  { path: 'forgetpassword', loadComponent: () => import('../pages/forgetpassword/forgetpassword').then((page) => page.ForgetPasswordPage) },
+  { path: 'login', loadComponent: () => import('@features/auth/presentation/login/login').then((page) => page.LoginPage) },
+  { path: 'sign-up', loadComponent: () => import('@features/auth/presentation/sign-up/sign-up').then((page) => page.SignUpPage) },
+  { path: 'forgetpassword', loadComponent: () => import('@features/auth/presentation/forget-password/forget-password').then((page) => page.ForgetPasswordPage) },
   { path: 'password-change', loadComponent: () => import('../pages/password-change/password-change').then((page) => page.PasswordChangePage) },
   { path: 'contact-us', loadComponent: () => import('../pages/contact-us/contact-us').then((page) => page.ContactUsPage) },
   {
