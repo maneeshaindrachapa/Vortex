@@ -1,0 +1,78 @@
+version: '3.9'
+
+services:
+  api-e2e:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: vortex-api-e2e
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: test
+      DB_PATH: /app/data/test.db
+      API_BASE_URL: http://localhost:8080
+      LOG_LEVEL: debug
+    volumes:
+      - ./test-data:/app/data
+      - ./api:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/test/health.php"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - vortex-e2e
+
+  ionic-e2e:
+    build:
+      context: ./ionic
+      dockerfile: Dockerfile
+    container_name: vortex-ionic-e2e
+    ports:
+      - "4200:4200"
+    environment:
+      API_URL: http://api-e2e:80
+      NG_CLI_ANALYTICS: false
+    volumes:
+      - ./ionic/src:/app/src
+      - ./ionic/dist:/app/dist
+    depends_on:
+      api-e2e:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4200/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+    networks:
+      - vortex-e2e
+
+  db-init:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: vortex-db-init
+    environment:
+      APP_ENV: test
+      DB_PATH: /app/data/test.db
+    volumes:
+      - ./test-data:/app/data
+      - ./api/scripts:/app/scripts
+    depends_on:
+      api-e2e:
+        condition: service_healthy
+    entrypoint: >
+      /bin/bash -c "
+      curl -X POST http://api-e2e:80/test/reset-db.php &&
+      echo 'Database initialized successfully' &&
+      exit 0
+      "
+    networks:
+      - vortex-e2e
+
+networks:
+  vortex-e2e:
+    driver: bridge

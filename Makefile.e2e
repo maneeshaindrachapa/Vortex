@@ -1,0 +1,164 @@
+.PHONY: e2e-setup e2e-build e2e-test e2e-test-watch e2e-test-ui e2e-test-debug e2e-logs e2e-down e2e-clean e2e-status e2e-rebuild e2e-push-logs
+
+# Variables
+COMPOSE_FILE := docker-compose.e2e.yaml
+COMPOSE_CMD := docker-compose -f $(COMPOSE_FILE)
+SERVICE_TIMEOUT := 60
+
+# Color output
+CYAN := \033[0;36m
+GREEN := \033[0;32m
+YELLOW := \033[1;33m
+RED := \033[0;31m
+NC := \033[0m # No Color
+
+##@ E2E Testing
+
+.PHONY: help-e2e
+help-e2e: ## Display E2E testing commands
+	@echo "$(CYAN)E2E Testing Commands:$(NC)"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | grep -E 'e2e|test' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(CYAN)%-30s$(NC) %s\n", $$1, $$2}'
+
+e2e-setup: e2e-build ## Build and start all E2E services (API, Ionic, DB init)
+	@echo "$(CYAN)Starting E2E services...$(NC)"
+	$(COMPOSE_CMD) up -d
+	@echo "$(YELLOW)Waiting for services to be ready...$(NC)"
+	@sleep 10
+	@echo "$(CYAN)Checking service health...$(NC)"
+	@$(COMPOSE_CMD) ps
+	@echo "$(GREEN)E2E environment ready!$(NC)"
+	@echo "API: http://localhost:8080"
+	@echo "Ionic: http://localhost:4200"
+
+e2e-build: ## Build E2E Docker images
+	@echo "$(CYAN)Building E2E Docker images...$(NC)"
+	$(COMPOSE_CMD) build --no-cache
+
+e2e-rebuild: ## Rebuild E2E images and restart services
+	@echo "$(CYAN)Rebuilding and restarting E2E environment...$(NC)"
+	$(COMPOSE_CMD) down
+	$(COMPOSE_CMD) build --no-cache
+	$(COMPOSE_CMD) up -d
+	@sleep 10
+	@echo "$(GREEN)E2E environment rebuilt and running$(NC)"
+
+e2e-test: ## Run all E2E tests (requires services running)
+	@echo "$(CYAN)Running E2E test suite...$(NC)"
+	npm test 2>&1 | tee e2e/results/test-run.log
+	@echo "$(GREEN)Test run complete$(NC)"
+
+e2e-test-chromium: ## Run E2E tests on Chromium only
+	@echo "$(CYAN)Running E2E tests on Chromium...$(NC)"
+	npx playwright test --project=chromium
+
+e2e-test-firefox: ## Run E2E tests on Firefox only
+	@echo "$(CYAN)Running E2E tests on Firefox...$(NC)"
+	npx playwright test --project=firefox
+
+e2e-test-webkit: ## Run E2E tests on WebKit only
+	@echo "$(CYAN)Running E2E tests on WebKit...$(NC)"
+	npx playwright test --project=webkit
+
+e2e-test-watch: ## Run E2E tests in watch mode (re-runs on file changes)
+	@echo "$(CYAN)Running E2E tests in watch mode...$(NC)"
+	npm run test:watch
+
+e2e-test-ui: ## Run E2E tests with Playwright UI
+	@echo "$(CYAN)Starting Playwright UI...$(NC)"
+	npm run test:ui
+
+e2e-test-debug: ## Run E2E tests in debug mode (pauses at breakpoints)
+	@echo "$(CYAN)Running E2E tests in debug mode...$(NC)"
+	npm run test:debug
+
+e2e-test-headed: ## Run E2E tests with visible browser windows
+	@echo "$(CYAN)Running E2E tests in headed mode...$(NC)"
+	npm run test:headed
+
+e2e-test-report: ## Display HTML test report
+	@echo "$(CYAN)Displaying test report...$(NC)"
+	npm run test:report
+
+e2e-logs: ## Stream logs from all services (Ctrl+C to exit)
+	@echo "$(CYAN)Streaming E2E service logs...$(NC)"
+	$(COMPOSE_CMD) logs -f
+
+e2e-logs-api: ## Stream API service logs
+	@echo "$(CYAN)Streaming API logs...$(NC)"
+	$(COMPOSE_CMD) logs -f api-e2e
+
+e2e-logs-ionic: ## Stream Ionic service logs
+	@echo "$(CYAN)Streaming Ionic logs...$(NC)"
+	$(COMPOSE_CMD) logs -f ionic-e2e
+
+e2e-status: ## Show status of all E2E services
+	@echo "$(CYAN)E2E Service Status:$(NC)"
+	@$(COMPOSE_CMD) ps
+
+e2e-down: ## Stop all E2E services (preserves volumes)
+	@echo "$(CYAN)Stopping E2E services...$(NC)"
+	$(COMPOSE_CMD) down
+	@echo "$(GREEN)E2E services stopped$(NC)"
+
+e2e-clean: ## Remove all E2E containers and volumes
+	@echo "$(RED)Cleaning E2E environment (removing containers and volumes)...$(NC)"
+	$(COMPOSE_CMD) down -v
+	rm -rf test-data/*
+	@echo "$(GREEN)E2E environment cleaned$(NC)"
+
+e2e-restart: ## Restart all E2E services
+	@echo "$(CYAN)Restarting E2E services...$(NC)"
+	$(COMPOSE_CMD) restart
+	@sleep 5
+	@echo "$(GREEN)E2E services restarted$(NC)"
+
+e2e-logs-clear: ## Clear E2E test logs and results
+	@echo "$(CYAN)Clearing test results...$(NC)"
+	rm -rf e2e/results/*
+	@echo "$(GREEN)Test results cleared$(NC)"
+
+e2e-db-reset: ## Reset test database
+	@echo "$(CYAN)Resetting test database...$(NC)"
+	$(COMPOSE_CMD) exec api-e2e curl -X POST http://localhost:80/test/reset-db.php
+	@echo "$(GREEN)Database reset complete$(NC)"
+
+e2e-exec-api: ## Execute command in API container (use with CMD="command")
+	$(COMPOSE_CMD) exec api-e2e bash -c "$(CMD)"
+
+e2e-exec-ionic: ## Execute command in Ionic container (use with CMD="command")
+	$(COMPOSE_CMD) exec ionic-e2e bash -c "$(CMD)"
+
+e2e-push-logs: ## Archive and display test logs
+	@echo "$(CYAN)Archiving test logs...$(NC)"
+	@mkdir -p e2e/results/archived
+	@if [ -f e2e/results/test-run.log ]; then \
+		mv e2e/results/test-run.log e2e/results/archived/test-run-$$(date +%s).log; \
+	fi
+	@echo "$(GREEN)Logs archived$(NC)"
+
+##@ CI/CD Integration
+
+e2e-ci: e2e-build e2e-test ## Run full E2E test suite (CI mode)
+	@echo "$(GREEN)CI E2E test run complete$(NC)"
+
+e2e-ci-status: ## Check CI-compatible test status
+	@echo "$(CYAN)Checking test status...$(NC)"
+	@if [ -f e2e/results/results.json ]; then \
+		echo "$(GREEN)Tests completed$(NC)"; \
+		grep -o '"status":"[^"]*"' e2e/results/results.json | head -5; \
+	else \
+		echo "$(YELLOW)No test results found$(NC)"; \
+	fi
+
+##@ Utility
+
+e2e-install-browsers: ## Install Playwright browsers
+	@echo "$(CYAN)Installing Playwright browsers...$(NC)"
+	npx playwright install
+
+e2e-validate: ## Validate Docker Compose configuration
+	@echo "$(CYAN)Validating docker-compose configuration...$(NC)"
+	$(COMPOSE_CMD) config > /dev/null && echo "$(GREEN)Configuration valid$(NC)" || echo "$(RED)Configuration invalid$(NC)"
+
+.PHONY: .DEFAULT_GOAL
+.DEFAULT_GOAL := help-e2e
