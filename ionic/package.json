@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "lint": "ng lint",
-    "test": "ng test"
+    "test": "ng test",
+    "test:ci": "vitest run --coverage"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -35,6 +36,7 @@
     "@capacitor/android": "9.1.0",
     "@capacitor/cli": "9.1.0",
     "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "10.16.0",
     "jsdom": "31.0.0",
