@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 # Docker Compose override for testing
 # Usage: docker-compose -f docker-compose.yaml -f docker-compose.test.yaml up
