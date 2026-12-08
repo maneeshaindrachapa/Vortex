@@ -40,19 +40,19 @@ export const routes: Routes = [
   },
   {
     path: 'create-voting-ballot',
-    loadComponent: () => import('../pages/create-voting-ballot/create-voting-ballot').then((page) => page.CreateVotingBallotPage),
+    loadComponent: () => import('@features/ballot/presentation/create-voting-ballot/create-voting-ballot').then((page) => page.CreateVotingBallotPage),
     canActivate: [authGuard],
     data: { title: 'Create Ballot', roles: [2] },
   },
   {
     path: 'voting',
-    loadComponent: () => import('../pages/voting/voting').then((page) => page.VotingPage),
+    loadComponent: () => import('@features/ballot/presentation/voting/voting').then((page) => page.VotingPage),
     canActivate: [authGuard],
     data: { title: 'Vote', roles: [1] },
   },
   {
     path: 'results',
-    loadComponent: () => import('../pages/results/results').then((page) => page.ResultsPage),
+    loadComponent: () => import('@features/ballot/presentation/results/results').then((page) => page.ResultsPage),
     canActivate: [authGuard],
     data: { title: 'Results', roles: [1, 2] },
   },

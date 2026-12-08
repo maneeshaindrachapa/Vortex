@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { BallotService } from '../../providers/ballot-service/ballot-service';
+import { BallotService } from '../application/ballot-service/ballot-service';
 import { CreateVotingBallotPage } from './create-voting-ballot';
 
 describe('CreateVotingBallotPage', () => {
