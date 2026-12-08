@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
 import { AuthService } from '../../providers/auth-service/auth-service';
-import { Organization } from '../../providers/api-types';
+import { Organization } from '/types/api-types';
 import { AdminPage } from './admin';
 
 describe('AdminPage', () => {

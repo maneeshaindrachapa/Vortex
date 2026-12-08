@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonItem, IonList, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
-import { Organization } from '../../providers/api-types';
+import { Organization } from '/types/api-types';
 import { AuthService } from '../../providers/auth-service/auth-service';
 
 @Component({
