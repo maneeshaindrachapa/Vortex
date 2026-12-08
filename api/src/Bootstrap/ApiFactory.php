@@ -29,6 +29,7 @@ use Vortex\Api\Http\Controller\BallotController;
 use Vortex\Api\Http\Controller\OrganizationController;
 use Vortex\Api\Http\Controller\PasswordRecoveryController;
 use Vortex\Api\Http\Controller\SessionController;
+use Vortex\Api\Http\Controller\TestController;
 use Vortex\Api\Http\Kernel;
 use Vortex\Api\Http\RequestAuthenticator;
 use Vortex\Api\Http\Router;
@@ -86,6 +87,7 @@ final class ApiFactory
             self::requestAuthenticator(),
             self::tokenService()
         );
+        $test = static fn (): TestController => new TestController(self::database());
 
         return new Router([
             'login.php' => ['POST' => static fn () => $authentication()->login()],
@@ -117,6 +119,11 @@ final class ApiFactory
             'forgetpassword/checkCode.php' => ['POST' => static fn () => $passwordRecovery()->verifyCode()],
             'forgetpassword/changePassword.php' => ['POST' => static fn () => $passwordRecovery()->completeReset()],
             'logout.php' => ['POST' => static fn () => $session()->logout()],
+            'test/health.php' => ['GET' => static fn () => $test()->health()],
+            'test/reset-db.php' => ['POST' => static fn () => $test()->resetDatabase()],
+            'test/seed-db.php' => ['POST' => static fn () => $test()->seedDatabase()],
+            'test/clear-votes.php' => ['POST' => static fn () => $test()->clearVotes()],
+            'test/delete-ballots.php' => ['POST' => static fn () => $test()->deleteBallots()],
         ]);
     }
 
