@@ -52,6 +52,14 @@ The test database guard requires `APP_ENV=test` and a database name ending in
 `_test`. The integration suite recreates its fixture schema and must only be
 used with the disposable test database.
 
+#### Test Endpoints (Phase 4)
+
+Backend test endpoints (`/test/health.php`, `/test/reset-db.php`, `/test/seed-db.php`, etc.) 
+are only active when `APP_ENV=test`. These endpoints enable E2E test database management, allowing tests to reset state between runs and seed fixture data. They are completely disabled in production (`APP_ENV=production`).
+
+See [Test Endpoints Documentation](./docs/testing-endpoints.md) for detailed endpoint specifications, 
+security considerations, and E2E integration examples.
+
 ### Authentication and API behavior
 
 - Login returns an opaque bearer token; the API stores only its SHA-256 hash.
