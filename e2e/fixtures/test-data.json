@@ -1,0 +1,59 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "ada",
+      "password": "secret",
+      "firstname": "Ada",
+      "lastname": "Lovelace",
+      "email": "ada@example.test",
+      "type": 2,
+      "organizationID": 8,
+      "accepted": 1
+    },
+    {
+      "id": 2,
+      "username": "john",
+      "password": "password123",
+      "firstname": "John",
+      "lastname": "Employee",
+      "email": "john@example.test",
+      "type": 1,
+      "organizationID": 8,
+      "accepted": 1
+    },
+    {
+      "id": 3,
+      "username": "jane",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Manager",
+      "email": "jane@example.test",
+      "type": 2,
+      "organizationID": 8,
+      "accepted": 1
+    }
+  ],
+  "ballots": [
+    {
+      "id": 1,
+      "title": "Best Programming Language",
+      "description": "What is your favorite programming language?",
+      "organizationID": 8,
+      "options": ["TypeScript", "Python", "Go", "Rust"],
+      "startDate": "2024-01-01",
+      "endDate": "2024-12-31",
+      "isOpen": true
+    },
+    {
+      "id": 2,
+      "title": "Team Outing Location",
+      "description": "Where should we go for our team outing?",
+      "organizationID": 8,
+      "options": ["Beach", "Mountains", "City", "Countryside"],
+      "startDate": "2024-01-01",
+      "endDate": "2024-01-15",
+      "isOpen": false
+    }
+  ]
+}

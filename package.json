@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:debug": "npx playwright test --debug",
+    "test:headed": "npx playwright test --headed",
+    "test:watch": "npx playwright test --watch",
+    "test:report": "npx playwright show-report e2e/results/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
