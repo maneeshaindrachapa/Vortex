@@ -266,10 +266,87 @@ The refactored codebase uses clean architecture principles. To verify it works:
    ```
    Runs all component and service tests with Vitest.
 
+## Testing
+
+Vortex includes comprehensive testing at multiple levels: unit tests (Vitest) and E2E tests (Playwright).
+
+### Quick Start
+
+**Unit Tests (Vitest):**
+```bash
+cd ionic
+npm run test:ci      # Headless - CI mode
+npm test             # Watch mode - re-runs on file changes
+```
+
+**E2E Tests (Playwright):**
+```bash
+# Local (requires services running)
+npm test                 # Run all E2E tests
+npm run test:debug       # Debug mode
+npm run test:ui          # Interactive UI mode
+
+# Docker Compose (fully containerized)
+make -f Makefile.e2e e2e-setup    # Start services
+make -f Makefile.e2e e2e-test     # Run tests
+make -f Makefile.e2e e2e-down     # Stop services
+```
+
+### Test Structure
+
+```
+Tests:                  Coverage:                    CI/CD:
+├── Unit Tests          ├── Services (70%+)          ├── GitHub Actions
+│   └── Vitest          ├── Components (fixtures)    ├── Multi-browser E2E
+├── E2E Tests           └── Page Objects             └── Docker integration
+│   ├── Authentication  
+│   ├── Ballot Management
+│   ├── Voting Workflows
+│   └── Results Analysis
+└── Integration         Database Seeding:
+    └── API + DB        ├── 10+ test users
+                        ├── 5+ ballot scenarios
+                        └── Fixture management
+```
+
+### Documentation
+
+- **[Complete Testing Guide](./docs/testing-guide.md)** - Comprehensive testing documentation
+- **[E2E README](./e2e/README.md)** - E2E-specific details and best practices
+- **[Unit Test Configuration](./ionic/vitest.config.ts)** - Vitest setup
+- **[Playwright Configuration](./playwright.config.ts)** - E2E configuration
+
+### Test Files
+
+- **Unit Tests**: `ionic/src/**/*.spec.ts` (25+ test files)
+- **E2E Tests**:
+  - `e2e/suites/auth.spec.ts` - Authentication (13 tests)
+  - `e2e/suites/auth-advanced.spec.ts` - Password reset & RBAC (11 tests)
+  - `e2e/suites/ballot.spec.ts` - Ballot management (10 tests)
+  - `e2e/suites/voting.spec.ts` - Voting workflows (8 tests)
+  - `e2e/suites/results.spec.ts` - Results viewing (9 tests)
+  - `e2e/suites/fixtures.spec.ts` - Test data validation (12 tests)
+- **Test Helpers**:
+  - `e2e/helpers/page-helpers.ts` - Page Object Models
+  - `e2e/helpers/fixture-manager.ts` - Test data management
+  - `e2e/helpers/api-client.ts` - API testing utilities
+  - `e2e/helpers/db-reset.ts` - Database management
+
+### CI/CD Integration
+
+Automated testing on every push and PR:
+
+```bash
+# GitHub Actions workflows
+.github/workflows/unit-tests.yml   # Unit tests (Node 18, 20)
+.github/workflows/e2e-tests.yml    # E2E tests (Chromium, Firefox, WebKit)
+```
+
 **Architecture Documentation:**
 
 For comprehensive architecture details, design decisions, and contribution guidelines:
 - [`docs/architecture.md`](./docs/architecture.md) - Complete architecture guide
+- [`docs/testing-guide.md`](./docs/testing-guide.md) - Complete testing guide  
 - [`docs/superpowers/plans/2026-12-07-ionic-clean-architecture-phase1.md`](./docs/superpowers/plans/) - Implementation plan
 
 The production web assets are written to `ionic/dist/ionic-modern/browser`.
@@ -309,3 +386,5 @@ covered by the client suite:
 | `@angular/build`, `@angular/cli`, `@angular/compiler-cli` | Browser build, dev server, and Angular compilation; exercised by the client build and start commands. |
 | `@eslint/js`, `angular-eslint`, `eslint`, `typescript-eslint`, `typescript` | TypeScript and template linting; exercised by `npm run lint` and Angular compilation. |
 | `vitest`, `jsdom` | Unit-test runner and browser-like test environment; exercised by `npm test -- --watch=false`. |
+| `@playwright/test` | E2E test runner and browser automation; exercised by `npm test` with Chromium, Firefox, WebKit. |
+| `docker-compose` | Test containerization; exercised by `make -f Makefile.e2e` commands. |

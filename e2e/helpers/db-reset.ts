@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { FixtureManager, ScenarioData } from './fixture-manager';
 
 /**
  * Database reset utility for E2E tests
@@ -16,7 +17,11 @@ export interface DbResetOptions {
  * DatabaseHelper provides test database management
  */
 export class DatabaseHelper {
-  constructor(private page: Page) {}
+  private fixtureManager: FixtureManager;
+
+  constructor(private page: Page) {
+    this.fixtureManager = new FixtureManager();
+  }
 
   /**
    * Reset entire database to initial state
@@ -43,7 +48,7 @@ export class DatabaseHelper {
   }
 
   /**
-   * Seed database with test data
+   * Seed database with test data from fixture
    */
   async seedTestData(fixtureFile: string) {
     try {
@@ -60,6 +65,37 @@ export class DatabaseHelper {
       return response.json();
     } catch (error) {
       console.error('Failed to seed database:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Seed database with a named scenario's fixture data
+   * @param scenarioName - Name of the scenario (e.g., "default", "multi-ballot")
+   */
+  async seedWithScenario(scenarioName: string): Promise<void> {
+    try {
+      // Load scenario from fixture manager
+      const scenario = await this.fixtureManager.loadScenario(scenarioName);
+
+      // Send scenario data to backend for seeding
+      const response = await this.page.request.post(`${API_BASE_URL}/test/seed-db.php`, {
+        data: {
+          scenario: scenarioName,
+          users: scenario.users,
+          ballots: scenario.ballots,
+          votes: scenario.votes || [],
+        },
+      });
+
+      if (!response.ok()) {
+        throw new Error(`Failed to seed database with scenario '${scenarioName}': ${response.status()}`);
+      }
+
+      console.log(`Database seeded with scenario '${scenarioName}'`);
+      return response.json();
+    } catch (error) {
+      console.error(`Failed to seed database with scenario '${scenarioName}':`, error);
       throw error;
     }
   }
