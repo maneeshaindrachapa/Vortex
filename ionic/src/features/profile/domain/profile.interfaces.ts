@@ -1,4 +1,6 @@
+import { Observable } from 'rxjs';
+
 export interface IProfileService {
-  getProfile(): any;
-  updateProfile(profile: any): any;
+  getProfile(): Observable<unknown>;
+  updateProfile(profile: unknown): Observable<unknown>;
 }

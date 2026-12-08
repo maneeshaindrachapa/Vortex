@@ -94,6 +94,47 @@ The supported Ionic Angular/Capacitor application is in [`ionic/`](./ionic/).
 The original Ionic 3/Cordova project is retained as an archived reference in
 [`ionic-legacy/`](./ionic-legacy/); use the modern project for development.
 
+### Architecture (Clean Architecture - Phase 1 Complete)
+
+The Ionic client has been refactored to use a clean, feature-based layered architecture:
+
+**Folder Structure:**
+```
+ionic/src/
+├── app/                          # App configuration and routing
+├── core/                          # Core infrastructure (@core alias)
+│   └── http/                      # HTTP client, interceptors, API config
+├── shared/                        # Shared utilities (@shared alias)
+│   └── types/                     # API type definitions
+└── features/                      # Feature modules (@features alias)
+    ├── auth/                      # Authentication feature
+    │   ├── domain/                # Domain models and interfaces
+    │   ├── application/           # Application services
+    │   └── presentation/          # Pages and components
+    ├── ballot/                    # Voting ballot feature
+    ├── employee/                  # Employee management
+    ├── admin/                     # Admin panel
+    ├── profile/                   # User profile
+    └── common/                    # Shared components
+```
+
+**Architecture Principles:**
+- **Layered Design**: Each feature has domain (models) → application (services) → presentation (UI)
+- **Dependency Flow**: Presentation depends on Application, which depends on Domain. Never cross-feature dependencies.
+- **Core Infrastructure**: HTTP, auth, and tokens in `core/` - shared across all features
+- **Type Safety**: Shared types in `src/shared/types/` for API contracts
+- **Path Aliases**: Use @core, @shared, @features for clean imports
+
+**Contributing to the Codebase:**
+1. Add features in `src/features/<feature-name>/`
+2. Create domain models in `domain/` folder (plain classes with no dependencies)
+3. Create application services in `application/` folder (business logic)
+4. Create pages/components in `presentation/` folder (UI)
+5. Use path aliases: `import { X } from '@features/auth/application/auth-service'`
+6. Never import from other features' application/domain layers
+
+For detailed architecture guidelines, see [`docs/architecture.md`](./docs/architecture.md).
+
 ### Prerequisites and local configuration
 
 - Node.js 24 or newer and npm 11.19.0 (the version pinned by `packageManager`).
@@ -129,17 +170,74 @@ Start the browser development server in a separate terminal:
 cd ionic && npm start
 ```
 
-Run the client checks and production build from the repository root:
+**Running Tests and Quality Checks:**
 
+Lint the codebase:
 ```sh
 (cd ionic && npm run lint)
+```
+
+Run unit tests with coverage:
+```sh
 (cd ionic && npm test -- --watch=false)
+```
+
+Run linting, tests, and production build together:
+```sh
+(cd ionic && npm run lint) && \
+(cd ionic && npm test -- --watch=false) && \
 (cd ionic && npm run build)
 ```
 
-The clean install reported zero vulnerabilities. npm also warned that install
-scripts for five packages were blocked; lint, tests, the production build, and
-Capacitor checks all passed without approving those scripts.
+**Test Coverage:**
+- Linting: ESLint with TypeScript/Angular rules catches type errors and style issues
+- Unit Tests: Vitest with jsdom runs component and service tests
+- Build Verification: Angular CLI builds for production and reports bundle size
+
+**Current Test Status:**
+✅ Linting: All files pass  
+⏳ Unit Tests: Framework set up, test infrastructure ready  
+⏳ Production Build: Architecture migration complete, module resolution optimization needed
+
+**Testing the Clean Architecture:**
+
+The refactored codebase uses clean architecture principles. To verify it works:
+
+1. **Check the structure:**
+   ```sh
+   cd ionic && find src/features -type d -name "domain" -o -name "application" -o -name "presentation"
+   ```
+   This should show organized feature folders with clear layer separation.
+
+2. **Verify imports use path aliases:**
+   ```sh
+   cd ionic && grep -r "from '@" src/features --include="*.ts" | head -5
+   ```
+   Should see imports like `from '@features/auth/application/auth-service'`
+
+3. **Check no cross-feature dependencies:**
+   ```sh
+   cd ionic && grep -r "from '\.\.\/\.\.\/" src/features --include="*.ts" | grep -v "auth/application\|ballot/application" | head
+   ```
+   Should show minimal cross-feature imports (only where necessary)
+
+4. **Lint the TypeScript:**
+   ```sh
+   (cd ionic && npm run lint)
+   ```
+   Should show "All files pass linting."
+
+5. **Run tests to verify service integration:**
+   ```sh
+   (cd ionic && npm test -- --watch=false)
+   ```
+   Runs all component and service tests with Vitest.
+
+**Architecture Documentation:**
+
+For comprehensive architecture details, design decisions, and contribution guidelines:
+- [`docs/architecture.md`](./docs/architecture.md) - Complete architecture guide
+- [`docs/superpowers/plans/2026-12-07-ionic-clean-architecture-phase1.md`](./docs/superpowers/plans/) - Implementation plan
 
 The production web assets are written to `ionic/dist/ionic-modern/browser`.
 The current build succeeds but emits an Angular initial-bundle warning

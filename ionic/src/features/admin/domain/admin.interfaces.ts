@@ -1,3 +1,3 @@
 export interface IAdminService {
-  getActions(): any;
+  getActions(): Promise<unknown>;
 }
