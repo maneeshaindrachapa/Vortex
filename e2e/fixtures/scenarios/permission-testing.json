@@ -1,0 +1,95 @@
+{
+  "name": "permission-testing",
+  "description": "Users with restricted access",
+  "users": [
+    {
+      "id": 1,
+      "username": "ada_admin",
+      "password": "secret",
+      "firstname": "Ada",
+      "lastname": "Lovelace",
+      "email": "ada.admin@example.test",
+      "type": 3,
+      "role": "admin",
+      "department": "administration",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "username": "jane_manager",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Manager",
+      "email": "jane.manager@example.test",
+      "type": 2,
+      "role": "manager",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "username": "john_employee",
+      "password": "password123",
+      "firstname": "John",
+      "lastname": "Employee",
+      "email": "john.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-06T00:00:00Z"
+    },
+    {
+      "id": 11,
+      "username": "restricted_employee",
+      "password": "password123",
+      "firstname": "Restricted",
+      "lastname": "Employee",
+      "email": "restricted@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 0,
+      "isActive": false,
+      "createdAt": "2026-01-11T00:00:00Z"
+    }
+  ],
+  "ballots": [
+    {
+      "id": 1,
+      "title": "Best Programming Language",
+      "description": "What is your favorite programming language?",
+      "organizationID": 8,
+      "state": "active",
+      "createdBy": 3,
+      "options": ["TypeScript", "Python", "Go", "Rust"],
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-15",
+      "isOpen": true,
+      "createdAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "title": "Office Equipment Budget",
+      "description": "What equipment should we prioritize?",
+      "organizationID": 8,
+      "state": "draft",
+      "createdBy": 3,
+      "options": ["Monitors", "Ergonomic Chairs", "Standing Desks", "Monitors & Chairs"],
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-31",
+      "isOpen": false,
+      "createdAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "votes": []
+}

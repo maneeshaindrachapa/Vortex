@@ -1,0 +1,182 @@
+{
+  "name": "completed-voting",
+  "description": "Ballots with results showing voting patterns",
+  "users": [
+    {
+      "id": 1,
+      "username": "ada_admin",
+      "password": "secret",
+      "firstname": "Ada",
+      "lastname": "Lovelace",
+      "email": "ada.admin@example.test",
+      "type": 3,
+      "role": "admin",
+      "department": "administration",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "username": "jane_manager",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Manager",
+      "email": "jane.manager@example.test",
+      "type": 2,
+      "role": "manager",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "username": "john_employee",
+      "password": "password123",
+      "firstname": "John",
+      "lastname": "Employee",
+      "email": "john.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-06T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "username": "jane_employee",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Employee",
+      "email": "jane.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-07T00:00:00Z"
+    },
+    {
+      "id": 8,
+      "username": "bob_employee",
+      "password": "password123",
+      "firstname": "Bob",
+      "lastname": "Employee",
+      "email": "bob.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "product",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-08T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "username": "alice_employee",
+      "password": "password123",
+      "firstname": "Alice",
+      "lastname": "Employee",
+      "email": "alice.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "marketing",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-09T00:00:00Z"
+    }
+  ],
+  "ballots": [
+    {
+      "id": 2,
+      "title": "Team Outing Location",
+      "description": "Where should we go for our team outing?",
+      "organizationID": 8,
+      "state": "completed",
+      "createdBy": 3,
+      "options": ["Beach", "Mountains", "City", "Countryside"],
+      "startDate": "2026-11-01",
+      "endDate": "2026-11-15",
+      "isOpen": false,
+      "results": {
+        "Beach": 5,
+        "Mountains": 3,
+        "City": 2,
+        "Countryside": 1
+      },
+      "createdAt": "2026-11-01T00:00:00Z"
+    }
+  ],
+  "votes": [
+    {
+      "id": 1,
+      "ballotId": 2,
+      "userId": 6,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "ballotId": 2,
+      "userId": 7,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T11:00:00Z"
+    },
+    {
+      "id": 3,
+      "ballotId": 2,
+      "userId": 8,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T12:00:00Z"
+    },
+    {
+      "id": 4,
+      "ballotId": 2,
+      "userId": 9,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T13:00:00Z"
+    },
+    {
+      "id": 5,
+      "ballotId": 2,
+      "userId": 6,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T10:00:00Z"
+    },
+    {
+      "id": 6,
+      "ballotId": 2,
+      "userId": 7,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T11:00:00Z"
+    },
+    {
+      "id": 7,
+      "ballotId": 2,
+      "userId": 8,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T12:00:00Z"
+    },
+    {
+      "id": 8,
+      "ballotId": 2,
+      "userId": 8,
+      "optionIndex": 2,
+      "createdAt": "2026-11-03T13:00:00Z"
+    },
+    {
+      "id": 9,
+      "ballotId": 2,
+      "userId": 9,
+      "optionIndex": 3,
+      "createdAt": "2026-11-03T14:00:00Z"
+    }
+  ]
+}

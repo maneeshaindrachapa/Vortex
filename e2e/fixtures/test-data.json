@@ -2,36 +2,153 @@
   "users": [
     {
       "id": 1,
-      "username": "ada",
+      "username": "ada_admin",
       "password": "secret",
       "firstname": "Ada",
       "lastname": "Lovelace",
-      "email": "ada@example.test",
-      "type": 2,
+      "email": "ada.admin@example.test",
+      "type": 3,
+      "role": "admin",
+      "department": "administration",
       "organizationID": 8,
-      "accepted": 1
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z"
     },
     {
       "id": 2,
-      "username": "john",
+      "username": "alex_admin",
       "password": "password123",
-      "firstname": "John",
-      "lastname": "Employee",
-      "email": "john@example.test",
-      "type": 1,
+      "firstname": "Alex",
+      "lastname": "Administrator",
+      "email": "alex.admin@example.test",
+      "type": 3,
+      "role": "admin",
+      "department": "administration",
       "organizationID": 8,
-      "accepted": 1
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-02T00:00:00Z"
     },
     {
       "id": 3,
-      "username": "jane",
+      "username": "jane_manager",
       "password": "password123",
       "firstname": "Jane",
       "lastname": "Manager",
-      "email": "jane@example.test",
+      "email": "jane.manager@example.test",
       "type": 2,
+      "role": "manager",
+      "department": "engineering",
       "organizationID": 8,
-      "accepted": 1
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "username": "jack_manager",
+      "password": "password123",
+      "firstname": "Jack",
+      "lastname": "Manager",
+      "email": "jack.manager@example.test",
+      "type": 2,
+      "role": "manager",
+      "department": "product",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-04T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "username": "julia_manager",
+      "password": "password123",
+      "firstname": "Julia",
+      "lastname": "Manager",
+      "email": "julia.manager@example.test",
+      "type": 2,
+      "role": "manager",
+      "department": "marketing",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-05T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "username": "john_employee",
+      "password": "password123",
+      "firstname": "John",
+      "lastname": "Employee",
+      "email": "john.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-06T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "username": "jane_employee",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Employee",
+      "email": "jane.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-07T00:00:00Z"
+    },
+    {
+      "id": 8,
+      "username": "bob_employee",
+      "password": "password123",
+      "firstname": "Bob",
+      "lastname": "Employee",
+      "email": "bob.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "product",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-08T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "username": "alice_employee",
+      "password": "password123",
+      "firstname": "Alice",
+      "lastname": "Employee",
+      "email": "alice.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "marketing",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-09T00:00:00Z"
+    },
+    {
+      "id": 10,
+      "username": "charlie_employee",
+      "password": "password123",
+      "firstname": "Charlie",
+      "lastname": "Employee",
+      "email": "charlie.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "marketing",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-10T00:00:00Z"
     }
   ],
   "ballots": [
@@ -40,20 +157,144 @@
       "title": "Best Programming Language",
       "description": "What is your favorite programming language?",
       "organizationID": 8,
+      "state": "active",
+      "createdBy": 3,
       "options": ["TypeScript", "Python", "Go", "Rust"],
-      "startDate": "2024-01-01",
-      "endDate": "2024-12-31",
-      "isOpen": true
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-15",
+      "isOpen": true,
+      "createdAt": "2026-12-01T00:00:00Z"
     },
     {
       "id": 2,
       "title": "Team Outing Location",
       "description": "Where should we go for our team outing?",
       "organizationID": 8,
+      "state": "completed",
+      "createdBy": 4,
       "options": ["Beach", "Mountains", "City", "Countryside"],
-      "startDate": "2024-01-01",
-      "endDate": "2024-01-15",
-      "isOpen": false
+      "startDate": "2026-11-01",
+      "endDate": "2026-11-15",
+      "isOpen": false,
+      "results": {
+        "Beach": 5,
+        "Mountains": 3,
+        "City": 2,
+        "Countryside": 1
+      },
+      "createdAt": "2026-11-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "title": "Office Equipment Budget",
+      "description": "What equipment should we prioritize?",
+      "organizationID": 8,
+      "state": "draft",
+      "createdBy": 5,
+      "options": ["Monitors", "Ergonomic Chairs", "Standing Desks", "Monitors & Chairs"],
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-31",
+      "isOpen": false,
+      "createdAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "title": "Company Culture Initiative",
+      "description": "Which initiative excites you most?",
+      "organizationID": 8,
+      "state": "cancelled",
+      "createdBy": 3,
+      "options": ["Hackathon", "Wellness Program", "Mentorship", "Open Source Day"],
+      "startDate": "2026-11-20",
+      "endDate": "2026-11-25",
+      "isOpen": false,
+      "cancellationReason": "Low participation expected",
+      "createdAt": "2026-11-15T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "title": "Remote Work Policy",
+      "description": "What remote policy would you prefer?",
+      "organizationID": 8,
+      "state": "active",
+      "createdBy": 1,
+      "options": ["Fully Remote", "Hybrid 2-3 days", "In-Office"],
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-20",
+      "isOpen": true,
+      "createdAt": "2026-12-05T00:00:00Z"
+    }
+  ],
+  "votes": [
+    {
+      "id": 1,
+      "ballotId": 2,
+      "userId": 6,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "ballotId": 2,
+      "userId": 7,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T11:00:00Z"
+    },
+    {
+      "id": 3,
+      "ballotId": 2,
+      "userId": 8,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T12:00:00Z"
+    },
+    {
+      "id": 4,
+      "ballotId": 2,
+      "userId": 9,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T13:00:00Z"
+    },
+    {
+      "id": 5,
+      "ballotId": 2,
+      "userId": 10,
+      "optionIndex": 0,
+      "createdAt": "2026-11-02T14:00:00Z"
+    },
+    {
+      "id": 6,
+      "ballotId": 2,
+      "userId": 6,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T10:00:00Z"
+    },
+    {
+      "id": 7,
+      "ballotId": 2,
+      "userId": 7,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T11:00:00Z"
+    },
+    {
+      "id": 8,
+      "ballotId": 2,
+      "userId": 9,
+      "optionIndex": 1,
+      "createdAt": "2026-11-03T12:00:00Z"
+    },
+    {
+      "id": 9,
+      "ballotId": 2,
+      "userId": 8,
+      "optionIndex": 2,
+      "createdAt": "2026-11-03T13:00:00Z"
+    },
+    {
+      "id": 10,
+      "ballotId": 2,
+      "userId": 10,
+      "optionIndex": 3,
+      "createdAt": "2026-11-03T14:00:00Z"
     }
   ]
 }

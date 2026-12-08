@@ -1,0 +1,82 @@
+{
+  "name": "default",
+  "description": "Standard scenario with 1 active ballot",
+  "users": [
+    {
+      "id": 1,
+      "username": "ada_admin",
+      "password": "secret",
+      "firstname": "Ada",
+      "lastname": "Lovelace",
+      "email": "ada.admin@example.test",
+      "type": 3,
+      "role": "admin",
+      "department": "administration",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "username": "jane_manager",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Manager",
+      "email": "jane.manager@example.test",
+      "type": 2,
+      "role": "manager",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "username": "john_employee",
+      "password": "password123",
+      "firstname": "John",
+      "lastname": "Employee",
+      "email": "john.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-06T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "username": "jane_employee",
+      "password": "password123",
+      "firstname": "Jane",
+      "lastname": "Employee",
+      "email": "jane.employee@example.test",
+      "type": 1,
+      "role": "employee",
+      "department": "engineering",
+      "organizationID": 8,
+      "accepted": 1,
+      "isActive": true,
+      "createdAt": "2026-01-07T00:00:00Z"
+    }
+  ],
+  "ballots": [
+    {
+      "id": 1,
+      "title": "Best Programming Language",
+      "description": "What is your favorite programming language?",
+      "organizationID": 8,
+      "state": "active",
+      "createdBy": 3,
+      "options": ["TypeScript", "Python", "Go", "Rust"],
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-15",
+      "isOpen": true,
+      "createdAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "votes": []
+}

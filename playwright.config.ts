@@ -40,10 +40,12 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: 'npm run dev',
-    cwd: './ionic',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !process.env['CI'],
-  },
+  webServer: process.env['SKIP_WEBSERVER']
+    ? undefined
+    : {
+        command: 'npm run dev',
+        cwd: './ionic',
+        url: 'http://localhost:4200',
+        reuseExistingServer: !process.env['CI'],
+      },
 });
