@@ -59,7 +59,7 @@ jobs:
           CI: true
       
       - name: Upload test results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-results-${{ matrix.browser }}
@@ -74,7 +74,7 @@ jobs:
           docker-compose -f docker-compose.e2e.yaml ps > e2e/results/logs/services.txt
       
       - name: Upload Docker logs
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: e2e-logs-${{ matrix.browser }}
@@ -92,7 +92,7 @@ jobs:
     
     steps:
       - name: Download test results
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v8
         continue-on-error: true
       
       - name: Publish E2E test summary
