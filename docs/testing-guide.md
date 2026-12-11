@@ -143,31 +143,58 @@ open coverage/index.html
 ### Running E2E Tests
 
 ```bash
-# All tests (Chromium, Firefox, WebKit)
-npm test
+# Option 1: Local development (Ionic server + API running locally)
+# Terminal 1: Start API
+cd api && php -S localhost:8080
 
-# Single browser
+# Terminal 2: Start Ionic app
+cd ionic && npm run dev
+
+# Terminal 3: Run E2E tests
+npm test                 # Run all E2E tests
+npm run test:debug       # Debug mode
+npm run test:ui          # Interactive UI mode
+
+# Option 2: Docker Compose (fully containerized - recommended for CI)
+make -f Makefile.e2e e2e-setup    # Start all services
+npm test                          # Run tests (services running in Docker)
+make -f Makefile.e2e e2e-down     # Stop services
+
+# Option 3: Docker + tests via Make (fully automated)
+make -f Makefile.e2e e2e-ci       # Build, start services, run tests
+```
+
+### Additional E2E Test Commands
+
+```bash
+# Run tests on specific browser
 npm test -- --project=chromium
 npm test -- --project=firefox
 npm test -- --project=webkit
 
-# Single test file
+# Run specific test file
 npm test -- e2e/suites/auth.spec.ts
 
-# Single test
+# Run specific test by name
 npm test -- --grep "logs in with valid credentials"
 
-# Debug mode (interactive)
-npm run test:debug
-
-# UI mode (visual dashboard)
-npm run test:ui
-
-# Headed mode (visible browser)
+# Run with visible browser (headed mode)
 npm run test:headed
 
-# View results
+# Run in debug mode (pauses at breakpoints)
+npm run test:debug
+
+# Run in UI mode (visual dashboard)
+npm run test:ui
+
+# Run in watch mode (re-runs on file changes)
+npm run test:watch
+
+# View HTML test report
 npm run test:report
+
+# Skip webserver auto-start (if services already running)
+SKIP_WEBSERVER=1 npm test
 ```
 
 ### Test File Structure
