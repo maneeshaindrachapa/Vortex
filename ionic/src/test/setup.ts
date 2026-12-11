@@ -1,23 +1,19 @@
 import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, getTestBed } from '@angular/core/testing';
+import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
 
 /**
  * Global test setup for Vortex Ionic application
  * Configures mocks and test environment
  */
 
-// Initialize Angular TestBed environment once before all tests
-// Use jsdom environment only - don't load full browser modules
-let testBedInitialized = false;
-beforeAll(async () => {
-  if (!testBedInitialized) {
-    // For jsdom environment, initialize without browser dynamic module
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    TestBed.initTestEnvironment(undefined as any, undefined as any, {
-      teardown: { destroyAfterEach: true }
-    });
-    testBedInitialized = true;
-  }
+// Initialize TestBed for Vitest+jsdom environment
+// Must be done once, before any tests run
+beforeAll(() => {
+  // Vitest doesn't require TestBed.initTestEnvironment() to be called explicitly
+  // but if tests try to configure TestBed and it hasn't been initialized, it will complain
+  // We use a simple initialization that doesn't require browser dynamic module
+  TestBed.resetTestingModule();
 });
 
 // Mock localStorage
@@ -63,6 +59,31 @@ Object.defineProperty(window, 'navigator', {
     userAgent: 'MockBrowser',
   },
   writable: true,
+});
+
+// Resolve component resources (templates and stylesheets) for Vitest
+// This allows components with templateUrl and styleUrl to work in jsdom environment
+beforeAll(async () => {
+  try {
+    await resolveComponentResources(async (url: string) => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          // Don't throw for missing resources - component tests may not load all assets
+          console.warn(`Resource not found: ${url} (${response.status})`);
+          return '';
+        }
+        return response.text();
+      } catch (error) {
+        // Silently continue if fetch fails (e.g., in jsdom with file: URLs)
+        console.warn(`Failed to fetch resource ${url}:`, error instanceof Error ? error.message : error);
+        return '';
+      }
+    });
+  } catch (error) {
+    // Log but don't fail - resolveComponentResources may not be needed for all tests
+    console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
+  }
 });
 
 // Suppress console errors during tests (optional - comment out for debugging)

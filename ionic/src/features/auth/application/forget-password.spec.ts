@@ -11,14 +11,15 @@ describe('PasswordRecoveryService', () => {
   let service: PasswordRecoveryService;
   let http: HttpTestingController;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authTokenInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
+        PasswordRecoveryService,
       ],
-    });
+    }).compileComponents();
 
     service = TestBed.inject(PasswordRecoveryService);
     http = TestBed.inject(HttpTestingController);

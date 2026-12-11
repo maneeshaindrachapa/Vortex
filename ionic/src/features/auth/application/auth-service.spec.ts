@@ -12,14 +12,16 @@ describe('AuthService', () => {
   let http: HttpTestingController;
   let tokens: AuthTokenService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authTokenInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
+        AuthService,
+        AuthTokenService,
       ],
-    });
+    }).compileComponents();
 
     service = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
@@ -98,12 +100,14 @@ describe('AuthService', () => {
       error: (error: unknown) => {
         actualError = error;
       },
-    });
+    .compileComponents();
+  });
 
     http.expectOne(apiUrl('login.php')).flush({
       username: 'ada',
       accessToken: 'opaque-token',
-    });
+    .compileComponents();
+  });
 
     expect(actualError).toBeInstanceOf(Error);
     expect(tokens.getToken()).toBeNull();

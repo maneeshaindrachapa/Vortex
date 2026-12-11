@@ -5,8 +5,10 @@ import { AuthTokenService } from './auth-token.service';
 describe('AuthTokenService', () => {
   let service: AuthTokenService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      providers: [AuthTokenService],
+    }).compileComponents();
     service = TestBed.inject(AuthTokenService);
   });
 

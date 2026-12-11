@@ -12,14 +12,16 @@ describe('EmployeeAddBallotService', () => {
   let http: HttpTestingController;
   let tokens: AuthTokenService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authTokenInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
+        EmployeeAddBallotService,
+        AuthTokenService,
       ],
-    });
+    }).compileComponents();
 
     service = TestBed.inject(EmployeeAddBallotService);
     http = TestBed.inject(HttpTestingController);

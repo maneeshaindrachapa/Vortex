@@ -13,14 +13,14 @@ describe('authTokenInterceptor', () => {
   let controller: HttpTestingController;
   let tokens: AuthTokenService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authTokenInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
       ],
-    });
+    }).compileComponents();
 
     http = TestBed.inject(HttpClient);
     controller = TestBed.inject(HttpTestingController);

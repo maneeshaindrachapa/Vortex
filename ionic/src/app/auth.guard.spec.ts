@@ -17,8 +17,8 @@ describe('authGuard', () => {
   let http: HttpTestingController;
   let router: Router;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authTokenInterceptor])),
         provideHttpClientTesting(),
@@ -29,7 +29,7 @@ describe('authGuard', () => {
           { path: 'login', component: GuardTestPage },
         ]),
       ],
-    });
+    }).compileComponents();
     auth = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
