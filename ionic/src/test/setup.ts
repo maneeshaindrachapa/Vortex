@@ -10,12 +10,42 @@ import * as path from 'path';
  * Configures mocks and test environment
  */
 
+// Preemptively import all route components so their templates can be resolved
+// This ensures lazy-loaded routes have their templates available during testing
+async function preloadRouteComponents() {
+  try {
+    // Import all components used in app routes
+    await Promise.all([
+      import('@features/auth/presentation/login/login'),
+      import('@features/auth/presentation/sign-up/sign-up'),
+      import('@features/auth/presentation/forget-password/forget-password'),
+      import('@features/profile/presentation/password-change/password-change'),
+      import('@features/common/presentation/contact-us/contact-us'),
+      import('@features/admin/presentation/admin/admin'),
+      import('@features/employee/presentation/manager-home/manager-home'),
+      import('@features/employee/presentation/employee-home/employee-home'),
+      import('@features/employee/presentation/add-employees/add-employees'),
+      import('@features/ballot/presentation/create-voting-ballot/create-voting-ballot'),
+      import('@features/ballot/presentation/voting/voting'),
+      import('@features/ballot/presentation/results/results'),
+      import('@features/profile/presentation/edit-profile/edit-profile'),
+      import('@features/common/presentation/confirm-user/confirm-user'),
+      import('@features/common/presentation/menubar/menubar'),
+    ]);
+  } catch (error) {
+    console.warn('Warning: could not preload all route components:', error instanceof Error ? error.message : error);
+  }
+}
+
 // Initialize TestBed - needed for Angular testing to work in Vitest
 TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
 
 // Resolve component resources (templates and stylesheets) for Vitest
 // This allows components with templateUrl and styleUrl to work in jsdom environment
 beforeAll(async () => {
+  // Preload all route components first
+  await preloadRouteComponents();
+  
   try {
     await resolveComponentResources(async (url: string) => {
       try {
