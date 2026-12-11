@@ -34,6 +34,7 @@
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.2",
+    "@angular/platform-browser-dynamic": "^22.3.2",
     "@capacitor/android": "9.1.0",
     "@capacitor/cli": "9.1.0",
     "@eslint/js": "10.0.1",

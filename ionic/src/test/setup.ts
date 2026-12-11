@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
 
 /**
@@ -7,18 +8,38 @@ import { ɵresolveComponentResources as resolveComponentResources } from '@angul
  * Configures mocks and test environment
  */
 
-// Initialize TestBed for Vitest+jsdom environment
-// Must be done once, before any tests run
-beforeAll(() => {
-  // Vitest doesn't require TestBed.initTestEnvironment() to be called explicitly
-  // but if tests try to configure TestBed and it hasn't been initialized, it will complain
-  // We use a simple initialization that doesn't require browser dynamic module
-  TestBed.resetTestingModule();
+// Initialize TestBed - needed for Angular testing to work in Vitest
+TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+
+// Resolve component resources (templates and stylesheets) for Vitest
+// This allows components with templateUrl and styleUrl to work in jsdom environment
+beforeAll(async () => {
+  try {
+    await resolveComponentResources(async (url: string) => {
+      try {
+        // Convert relative URLs to absolute file paths for Vitest
+        // The url is typically relative like "./component.html"
+        // We need to resolve it from the project root
+        const fileUrl = url.startsWith('/') ? url : `/${url}`;
+        const response = await fetch(new URL(`file://${process.cwd()}${fileUrl}`));
+        if (!response.ok) {
+          console.warn(`Resource not found: ${url} (${response.status})`);
+          return '';
+        }
+        return response.text();
+      } catch (error) {
+        console.warn(`Failed to fetch resource ${url}:`, error instanceof Error ? error.message : error);
+        return '';
+      }
+    });
+  } catch (error) {
+    console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
+  }
 });
 
 // Mock localStorage
 const localStorageMock: Storage = {
-  getItem: vi.fn(),
+  getItem: vi.fn(() => null),
   setItem: vi.fn(),
   removeItem: vi.fn(),
   clear: vi.fn(),
@@ -33,7 +54,7 @@ Object.defineProperty(window, 'localStorage', {
 
 // Mock sessionStorage
 const sessionStorageMock: Storage = {
-  getItem: vi.fn(),
+  getItem: vi.fn(() => null),
   setItem: vi.fn(),
   removeItem: vi.fn(),
   clear: vi.fn(),
@@ -61,32 +82,7 @@ Object.defineProperty(window, 'navigator', {
   writable: true,
 });
 
-// Resolve component resources (templates and stylesheets) for Vitest
-// This allows components with templateUrl and styleUrl to work in jsdom environment
-beforeAll(async () => {
-  try {
-    await resolveComponentResources(async (url: string) => {
-      try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          // Don't throw for missing resources - component tests may not load all assets
-          console.warn(`Resource not found: ${url} (${response.status})`);
-          return '';
-        }
-        return response.text();
-      } catch (error) {
-        // Silently continue if fetch fails (e.g., in jsdom with file: URLs)
-        console.warn(`Failed to fetch resource ${url}:`, error instanceof Error ? error.message : error);
-        return '';
-      }
-    });
-  } catch (error) {
-    // Log but don't fail - resolveComponentResources may not be needed for all tests
-    console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
-  }
-});
-
-// Suppress console errors during tests (optional - comment out for debugging)
+// Suppress console errors during tests
 const originalError = console.error;
 beforeEach(() => {
   console.error = vi.fn();

@@ -100,14 +100,12 @@ describe('AuthService', () => {
       error: (error: unknown) => {
         actualError = error;
       },
-    .compileComponents();
-  });
+    });
 
     http.expectOne(apiUrl('login.php')).flush({
       username: 'ada',
       accessToken: 'opaque-token',
-    .compileComponents();
-  });
+    });
 
     expect(actualError).toBeInstanceOf(Error);
     expect(tokens.getToken()).toBeNull();
