@@ -2,6 +2,8 @@ import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
+import * as fs from 'fs';
+import * as path from 'path';
 
 /**
  * Global test setup for Vortex Ionic application
@@ -17,18 +19,27 @@ beforeAll(async () => {
   try {
     await resolveComponentResources(async (url: string) => {
       try {
-        // Convert relative URLs to absolute file paths for Vitest
-        // The url is typically relative like "./component.html"
-        // We need to resolve it from the project root
-        const fileUrl = url.startsWith('/') ? url : `/${url}`;
-        const response = await fetch(new URL(`file://${process.cwd()}${fileUrl}`));
-        if (!response.ok) {
-          console.warn(`Resource not found: ${url} (${response.status})`);
+        // The URL passed to resolveComponentResources is relative like "./results.html"
+        // We need to find the actual file by searching up the directory tree
+        // Start by trying common patterns
+        const baseDir = process.cwd();
+        const srcDir = path.join(baseDir, 'src');
+        
+        // Try to read the file from common patterns
+        const patterns = [
+          path.join(srcDir, url.replace(/^\.\//, '')), // src/results.html
+          ...findAllFilesNamed(srcDir, path.basename(url)), // Find by filename recursively
+        ].filter(p => fs.existsSync(p))[0];
+        
+        if (!patterns) {
+          console.debug(`Could not find resource: ${url}`);
           return '';
         }
-        return response.text();
+        
+        return fs.readFileSync(patterns, 'utf-8');
       } catch (error) {
-        console.warn(`Failed to fetch resource ${url}:`, error instanceof Error ? error.message : error);
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.debug(`Failed to load resource ${url}: ${errorMsg}`);
         return '';
       }
     });
@@ -36,6 +47,27 @@ beforeAll(async () => {
     console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
   }
 });
+
+// Helper to find all files with a given name in a directory tree
+function findAllFilesNamed(dir: string, fileName: string, maxDepth = 5, currentDepth = 0): string[] {
+  if (currentDepth >= maxDepth) return [];
+  
+  const results: string[] = [];
+  try {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules') {
+        results.push(...findAllFilesNamed(fullPath, fileName, maxDepth, currentDepth + 1));
+      } else if (entry.isFile() && entry.name === fileName) {
+        results.push(fullPath);
+      }
+    }
+  } catch {
+    // Ignore errors traversing directories
+  }
+  return results;
+}
 
 // Mock localStorage
 const localStorageMock: Storage = {
