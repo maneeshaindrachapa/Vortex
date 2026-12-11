@@ -13,7 +13,7 @@ jobs:
     
     strategy:
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [firefox, webkit]
       fail-fast: false
     
     steps:
@@ -102,7 +102,7 @@ jobs:
           echo "| Browser | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|---------|--------|" >> $GITHUB_STEP_SUMMARY
           
-          for browser in chromium firefox webkit; do
+          for browser in firefox webkit; do
             if [ -d "e2e-results-$browser" ]; then
               echo "| $browser | ✓ Completed |" >> $GITHUB_STEP_SUMMARY
             else

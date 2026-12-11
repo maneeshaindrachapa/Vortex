@@ -10,7 +10,6 @@ Comprehensive guide for running unit tests, E2E tests, and integration testing i
 cd ionic
 npm run test:ci      # Headless - CI mode
 npm test             # Watch mode - re-runs on file changes
-npm run test:coverage # With coverage report
 ```
 
 ### E2E Tests (Playwright)

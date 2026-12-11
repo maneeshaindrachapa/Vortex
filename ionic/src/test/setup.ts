@@ -2,8 +2,19 @@ import { beforeEach, afterEach, vi, beforeAll } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
-import * as fs from 'fs';
-import * as path from 'path';
+
+// Only import Node modules in Vitest environment
+// @ts-ignore - only used in Vitest, not in browser build
+let fs: any;
+// @ts-ignore
+let path: any;
+// @ts-ignore
+if (typeof process !== 'undefined' && process.env.VITEST) {
+  // @ts-ignore
+  fs = require('fs');
+  // @ts-ignore
+  path = require('path');
+}
 
 /**
  * Global test setup for Vortex Ionic application
@@ -43,38 +54,46 @@ TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicT
 // Resolve component resources (templates and stylesheets) for Vitest
 // This allows components with templateUrl and styleUrl to work in jsdom environment
 beforeAll(async () => {
-  // Preload all route components first
-  await preloadRouteComponents();
-  
-  try {
-    await resolveComponentResources(async (url: string) => {
-      try {
-        // The URL passed to resolveComponentResources is relative like "./results.html"
-        // We need to find the actual file by searching up the directory tree
-        // Start by trying common patterns
-        const baseDir = process.cwd();
-        const srcDir = path.join(baseDir, 'src');
-        
-        // Try to read the file from common patterns
-        const patterns = [
-          path.join(srcDir, url.replace(/^\.\//, '')), // src/results.html
-          ...findAllFilesNamed(srcDir, path.basename(url)), // Find by filename recursively
-        ].filter(p => fs.existsSync(p))[0];
-        
-        if (!patterns) {
-          console.debug(`Could not find resource: ${url}`);
+  // Only run component preloading in test environment
+  // @ts-ignore
+  if (typeof process !== 'undefined' && process.env.VITEST) {
+    // Preload all route components first
+    await preloadRouteComponents();
+    
+    try {
+      await resolveComponentResources(async (url: string) => {
+        try {
+          // The URL passed to resolveComponentResources is relative like "./results.html"
+          // We need to find the actual file by searching up the directory tree
+          // Start by trying common patterns
+          // @ts-ignore
+          const baseDir = process.cwd();
+          // @ts-ignore
+          const srcDir = path.join(baseDir, 'src');
+          
+          // Try to read the file from common patterns
+          // @ts-ignore
+          const patterns = [
+            path.join(srcDir, url.replace(/^\.\//, '')), // src/results.html
+            ...findAllFilesNamed(srcDir, path.basename(url)), // Find by filename recursively
+          ].filter(p => fs.existsSync(p))[0];
+          
+          if (!patterns) {
+            console.debug(`Could not find resource: ${url}`);
+            return '';
+          }
+          
+          // @ts-ignore
+          return fs.readFileSync(patterns, 'utf-8');
+        } catch (error) {
+          const errorMsg = error instanceof Error ? error.message : String(error);
+          console.debug(`Failed to load resource ${url}: ${errorMsg}`);
           return '';
         }
-        
-        return fs.readFileSync(patterns, 'utf-8');
-      } catch (error) {
-        const errorMsg = error instanceof Error ? error.message : String(error);
-        console.debug(`Failed to load resource ${url}: ${errorMsg}`);
-        return '';
-      }
-    });
-  } catch (error) {
-    console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
+      });
+    } catch (error) {
+      console.warn('Error resolving component resources:', error instanceof Error ? error.message : error);
+    }
   }
 });
 
