@@ -4,15 +4,17 @@ import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@ang
 import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
 
 // Only import Node modules in Vitest environment
-// @ts-ignore - only used in Vitest, not in browser build
-let fs: any;
-// @ts-ignore
-let path: any;
-// @ts-ignore
+// @ts-expect-error - only used in Vitest, not in browser build
+let fs: Record<string, unknown>;
+// @ts-expect-error - only used in Vitest, not in browser build
+let path: Record<string, unknown>;
+// @ts-expect-error - process exists in Node.js environment
 if (typeof process !== 'undefined' && process.env.VITEST) {
-  // @ts-ignore
+  // @ts-expect-error - require is available in Node.js
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   fs = require('fs');
-  // @ts-ignore
+  // @ts-expect-error - require is available in Node.js
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   path = require('path');
 }
 
@@ -55,7 +57,7 @@ TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicT
 // This allows components with templateUrl and styleUrl to work in jsdom environment
 beforeAll(async () => {
   // Only run component preloading in test environment
-  // @ts-ignore
+  // @ts-expect-error - process exists in Node.js environment
   if (typeof process !== 'undefined' && process.env.VITEST) {
     // Preload all route components first
     await preloadRouteComponents();
@@ -66,25 +68,25 @@ beforeAll(async () => {
           // The URL passed to resolveComponentResources is relative like "./results.html"
           // We need to find the actual file by searching up the directory tree
           // Start by trying common patterns
-          // @ts-ignore
+          // @ts-expect-error - process exists in Node.js environment
           const baseDir = process.cwd();
-          // @ts-ignore
-          const srcDir = path.join(baseDir, 'src');
+          // @ts-expect-error - path module is imported in Node.js environment
+          const srcDir = (path as Record<string, (arg: string, arg2: string) => string>).join(baseDir, 'src');
           
           // Try to read the file from common patterns
-          // @ts-ignore
+          // @ts-expect-error - fs module is imported in Node.js environment
           const patterns = [
-            path.join(srcDir, url.replace(/^\.\//, '')), // src/results.html
-            ...findAllFilesNamed(srcDir, path.basename(url)), // Find by filename recursively
-          ].filter(p => fs.existsSync(p))[0];
+            (path as Record<string, (arg: string, arg2: string) => string>).join(srcDir, url.replace(/^\.\//, '')), // src/results.html
+            ...findAllFilesNamed(srcDir, (path as Record<string, (arg: string) => string>).basename(url)), // Find by filename recursively
+          ].filter((p: string) => (fs as Record<string, (arg: string) => boolean>).existsSync(p))[0];
           
           if (!patterns) {
             console.debug(`Could not find resource: ${url}`);
             return '';
           }
           
-          // @ts-ignore
-          return fs.readFileSync(patterns, 'utf-8');
+          // @ts-expect-error - fs module is imported in Node.js environment
+          return (fs as Record<string, (arg: string, arg2: string) => string>).readFileSync(patterns, 'utf-8');
         } catch (error) {
           const errorMsg = error instanceof Error ? error.message : String(error);
           console.debug(`Failed to load resource ${url}: ${errorMsg}`);
