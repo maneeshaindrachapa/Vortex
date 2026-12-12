@@ -292,8 +292,8 @@ const admin = { username: 'ada', password: 'secret' };
 - Run `make -f Makefile.e2e e2e-setup` for Docker setup
 
 ### Docker Compose errors
-- Check service health: `docker-compose -f docker-compose.e2e.yaml ps`
-- View logs: `docker-compose -f docker-compose.e2e.yaml logs`
+- Check service health: `docker compose -f docker-compose.e2e.yaml ps`
+- View logs: `docker compose -f docker-compose.e2e.yaml logs`
 - Ensure ports 4200, 8080, 3306 are available
 - Try: `make -f Makefile.e2e e2e-down && make -f Makefile.e2e e2e-setup`
 
@@ -311,7 +311,7 @@ Automated testing via GitHub Actions:
 # .github/workflows/e2e-tests.yml
 - name: Run E2E tests
   run: |
-    docker-compose -f docker-compose.e2e.yaml up -d
+    docker compose -f docker-compose.e2e.yaml up -d
     sleep 10
     npx playwright test --project=chromium
 ```

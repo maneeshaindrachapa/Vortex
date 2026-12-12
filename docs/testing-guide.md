@@ -433,7 +433,7 @@ make -f Makefile.e2e e2e-clean   # Remove all containers/volumes
 - Increase wait timeouts in `playwright.config.ts`
 - Check API health: `curl http://localhost:8080/test/health.php`
 - Verify network connectivity between services
-- Check Docker logs: `docker-compose logs api-e2e`
+- Check Docker logs: `docker compose logs api-e2e`
 
 **Database state issues**
 - Reset database: `make -f Makefile.e2e e2e-db-reset`
@@ -484,10 +484,10 @@ Located in `.github/workflows/`:
 cd ionic && npm run test:ci
 
 # E2E tests (requires Docker)
-docker-compose -f docker-compose.e2e.yaml build
-docker-compose -f docker-compose.e2e.yaml up -d
+docker compose -f docker-compose.e2e.yaml build
+docker compose -f docker-compose.e2e.yaml up -d
 npm test
-docker-compose -f docker-compose.e2e.yaml down
+docker compose -f docker-compose.e2e.yaml down
 ```
 
 ## Performance Tips

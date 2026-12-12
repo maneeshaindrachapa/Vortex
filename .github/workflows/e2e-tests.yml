@@ -33,17 +33,17 @@ jobs:
         run: npx playwright install ${{ matrix.browser }}
       
       - name: Validate Docker Compose
-        run: docker-compose -f docker-compose.e2e.yaml config > /dev/null
+        run: docker compose -f docker-compose.e2e.yaml config > /dev/null
       
       - name: Build Docker images
-        run: docker-compose -f docker-compose.e2e.yaml build
+        run: docker compose -f docker-compose.e2e.yaml build
       
       - name: Start E2E services
         run: |
-          docker-compose -f docker-compose.e2e.yaml up -d
+          docker compose -f docker-compose.e2e.yaml up -d
           echo "Waiting for services to be healthy..."
           sleep 10
-          docker-compose -f docker-compose.e2e.yaml ps
+          docker compose -f docker-compose.e2e.yaml ps
       
       - name: Wait for API health check
         run: |
@@ -70,8 +70,8 @@ jobs:
         if: failure()
         run: |
           mkdir -p e2e/results/logs
-          docker-compose -f docker-compose.e2e.yaml logs > e2e/results/logs/docker.log
-          docker-compose -f docker-compose.e2e.yaml ps > e2e/results/logs/services.txt
+          docker compose -f docker-compose.e2e.yaml logs > e2e/results/logs/docker.log
+          docker compose -f docker-compose.e2e.yaml ps > e2e/results/logs/services.txt
       
       - name: Upload Docker logs
         uses: actions/upload-artifact@v7
@@ -83,7 +83,7 @@ jobs:
       
       - name: Stop E2E services
         if: always()
-        run: docker-compose -f docker-compose.e2e.yaml down
+        run: docker compose -f docker-compose.e2e.yaml down
 
   e2e-results:
     runs-on: ubuntu-latest
